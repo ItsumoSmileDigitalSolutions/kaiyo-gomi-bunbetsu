@@ -79,6 +79,8 @@ p{margin:0 0 10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#E2E8E6;border-radius:12px;padding:4px;gap:4px;margin:14px 0 12px}
 .seg button{border:0;background:transparent;border-radius:9px;min-height:50px;font-size:18px;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(28,42,48,.15)}
+.seg.seg3{grid-template-columns:repeat(3,1fr)}
+.seg.seg3 button{font-size:16px;padding:0 4px}
 .kana-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .kana-grid button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:700}
 .kana-grid button:disabled{color:#AAB4B2;background:#EEF1F0}
@@ -149,8 +151,8 @@ p{margin:0 0 10px}
 .rules li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:18px}
 .rules li:first-child{border-top:0}
 .rules .chip{font-size:16px;padding:5px 10px;min-width:6.6em;justify-content:center;white-space:nowrap}
-.ok-tag{font-size:12px;background:#E3F1E7;color:#1F5C38;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
-.sm-tag{font-size:12px;background:var(--sample);color:var(--sample-ink);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.ok-tag{font-size:14px;background:#E3F1E7;color:#1F5C38;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.sm-tag{font-size:14px;background:var(--sample);color:var(--sample-ink);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 
 /* places */
 .place{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
@@ -255,17 +257,17 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
       <h1><small>ふるるんアプリ｜海陽町</small>ごみ分別・収集日</h1>
       <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuWrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>メニュー</button>
     </div>
-    <div class="sample-bar" role="note"><b>試作版・サンプルデータ</b>　品目・収集曜日・ごみステーションの位置は説明用の仮データです。正式な内容は住民環境課の資料で確認します。</div>
+    <div class="sample-bar" role="note"><b>試作版</b>　品目・収集日・場所は仮データです。</div>
   </header>
 
   <main>
     <!-- HOME -->
     <section id="v-home" aria-labelledby="h-home">
-      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <div class="backbar"><button type="button" data-tab="dict">‹ 戻る</button></div>
       <h2 id="h-home">今日・明日のごみ</h2>
 
       <div class="today" id="todayCards"></div>
-      <button type="button" class="home-spot" id="homeSpot" data-go="spot"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="tx" id="homeSpotTx">ごみ出し場所を地図でえらぶ<small>えらんだ場所から地区を決めます</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="home-spot" id="homeSpot" data-go="spot"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="tx" id="homeSpotTx">ごみ出し場所を地図でえらぶ<small>えらんだ場所で地区が決まる</small></span><span class="go" aria-hidden="true">›</span></button>
 
       <div class="quick" style="margin-top:16px">
         <button type="button" data-go="cal">収集カレンダー<span>月ごとの収集日</span></button>
@@ -275,10 +277,10 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
       <h3>ごみ出しの基本</h3>
       <div class="box">
         <ul class="pts">
-          <li>収集日の<b>朝8時まで</b>に出してください。前の日の夜には出さないでください。</li>
-          <li>可燃ごみ・不燃ごみは<b>指定ごみ袋</b>、粗大ごみは<b>指定ごみシール</b>を貼って出します。</li>
-          <li>資源ごみは集積所の<b>コンテナ</b>に種類ごとに入れます。紙類はひもで縛ります。</li>
-          <li>一度にたくさん出るときは、海部美化センターへ自分で持ち込めます。</li>
+          <li>収集日の<b>朝8時まで</b>。前の夜は出さない。</li>
+          <li>可燃・不燃は<b>指定ごみ袋</b>、粗大は<b>指定ごみシール</b>を貼る。</li>
+          <li>資源はごみ出し場所の<b>コンテナ</b>に種類ごと。紙類はひもで縛る。</li>
+          <li>たくさん出るときは海部美化センターへ持ち込む。</li>
         </ul>
       </div>
     </section>
@@ -287,28 +289,24 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
     <section id="v-dict" hidden aria-labelledby="h-dict">
       <div class="search-hero">
         <h2 id="h-dict">このごみ、何ごみ？</h2>
-        <p>品名を入れると、分け方と出し方が分かります。</p>
       </div>
       <form class="search big" id="dictSearch" role="search">
-          <label for="q2" class="visually-hidden">品名で調べる</label>
+          <label for="q2" class="visually-hidden">品目名でさがす</label>
           <input id="q2" type="search" placeholder="例：スプレー、電池、布団" autocomplete="off" enterkeyhint="search">
           <button type="submit">検索</button>
         </form>
-      <p class="note-s" style="margin:4px 0 0">ひらがな・カタカナどちらでも探せます。</p>
       <div id="dictIndex">
-        <div class="ex-chips" role="group" aria-label="品名の例">
-          <button type="button" data-q="スプレー缶">スプレー缶</button><button type="button" data-q="乾電池">乾電池</button><button type="button" data-q="ペットボトル">ペットボトル</button><button type="button" data-q="布団">布団</button><button type="button" data-q="蛍光灯">蛍光灯</button><button type="button" data-q="食用油">食用油</button>
+        <div class="ex-chips" role="group" aria-label="品目の例">
+          <button type="button" data-q="スプレー缶">スプレー缶</button><button type="button" data-q="乾電池">乾電池</button><button type="button" data-q="ペットボトル">ペットボトル</button><button type="button" data-q="布団">布団</button>
         </div>
-        <h3>品名が分からないときは</h3>
-        <div class="seg" role="group" aria-label="さがし方" style="margin-top:0">
-          <button type="button" id="segKana" aria-pressed="true">50音</button>
-          <button type="button" id="segLife" aria-pressed="false">種類</button>
+        <div class="seg seg3" role="group" aria-label="さがし方" style="margin-top:8px">
+          <button type="button" id="segKana" aria-pressed="false">50音から</button>
+          <button type="button" id="segLife" aria-pressed="false">種類から</button>
+          <button type="button" id="segCat" aria-pressed="false">区分から</button>
         </div>
-        <div id="kanaPanel" class="kana-grid"></div>
+        <div id="kanaPanel" class="kana-grid" hidden></div>
         <div id="lifePanel" class="life-grid" hidden></div>
-        <h3>区分から見る</h3>
-        <div class="cat-legend" id="catLegend"></div>
-        <p class="note-s" style="margin-top:12px">収録：<span id="itemCount"></span>品目（サンプル）。実際の運用では500〜1,000品目程度を想定しています。</p>
+        <div class="cat-legend" id="catLegend" hidden></div>
       </div>
       <div id="dictResults" hidden>
         <div class="results-head">
@@ -321,9 +319,9 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
 
     <!-- CALENDAR -->
     <section id="v-cal" hidden aria-labelledby="h-cal">
-      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <div class="backbar"><button type="button" data-tab="dict">‹ 戻る</button></div>
       <h2 id="h-cal">収集カレンダー</h2>
-      <p class="note-s">お住まいの地区をえらんでください。</p>
+      <p class="note-s">地区をえらぶ</p>
       <div class="area-grid" id="areaGrid" role="group" aria-label="地区"></div>
       <div class="month-nav">
         <button type="button" id="prevM" aria-label="前の月">‹</button>
@@ -335,40 +333,40 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
       <div class="box" id="dayDetail" aria-live="polite"></div>
       <h3>この地区の収集のきまり</h3>
       <ul class="rules" id="rules"></ul>
-      <p class="note-s" style="margin-top:8px"><span class="ok-tag">公開資料で確認</span> は町の公開資料で確認できた曜日、<span class="sm-tag">サンプル</span> は説明用の仮の曜日です。年末年始（12/30〜1/3）は収集なしとして仮に表示しています。</p>
+      <p class="note-s" style="margin-top:8px"><span class="ok-tag">確認済み</span>＝公開資料で確認、<span class="sm-tag">仮</span>＝仮の曜日。年末年始（12/30〜1/3）は収集なし。</p>
     </section>
 
     <!-- SPOT PICKER（ホームの地区選択から開く） -->
     <section id="v-spot" hidden aria-labelledby="h-spot">
-      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <div class="backbar"><button type="button" data-tab="dict">‹ 戻る</button></div>
       <h2 id="h-spot" tabindex="-1">ごみ出し場所をえらぶ</h2>
-      <p class="note-s" style="margin-bottom:10px">地図を押すか、赤いピンを動かして、いつもごみを出す場所に合わせてください。集落の名前からも探せます。</p>
+      <p class="note-s" style="margin-bottom:10px">地図を押すかピンを動かす。集落名でもさがせます。</p>
       <div class="map-box" id="spotMapBox">
         <div class="map" id="spotMap" role="application" aria-label="ごみ出し場所をえらぶ地図"></div>
         <div class="map-loading" id="spotMapLoading">地図を読みこんでいます…</div>
-        <span class="map-sample">ステーションはサンプル</span>
+        <span class="map-sample">ステーションは仮</span>
       </div>
-      <div class="map-off" id="spotMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">電波が届かないか、地図を読みこめませんでした。下の集落の名前からえらんでください。</span></div>
-      <div class="map-legend" id="spotLegend"><span><i class="lg-me"></i>わたしのごみ出し場所</span><span><i class="lg-st"></i>ごみステーション（サンプル）</span></div>
+      <div class="map-off" id="spotMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">下の集落名からえらぶ</span></div>
+      <div class="map-legend" id="spotLegend"><span><i class="lg-me"></i>わたしのごみ出し場所</span><span><i class="lg-st"></i>ごみ出し場所（ステーション・仮）</span></div>
 
       <div class="spot-card" id="spotCard" aria-live="polite"></div>
 
-      <h3>集落の名前から探す</h3>
+      <h3>集落名からさがす</h3>
       <form class="search" id="vilSearch" role="search">
         <label for="qv" class="visually-hidden">大字・集落の名前</label>
         <input id="qv" type="search" placeholder="例：浅川、ししくい、神野" autocomplete="off" enterkeyhint="search">
-        <button type="submit">探す</button>
+        <button type="submit">さがす</button>
       </form>
       <div id="vilList"></div>
-      <p class="note-s" style="margin-top:14px"><span class="sm-tag">サンプル</span> 集落のごみステーションの位置は、町がまだ公開していないため仮に置いています。地区は、えらんだ場所にいちばん近い大字から判定しています（宍喰2地区が小谷・船津・久尾であることは町の資料どおり、その他の大字の地区割りは仮）。えらんだ場所はこの端末の中だけに保存され、町には送られません。</p>
+      <p class="note-s" style="margin-top:14px"><span class="sm-tag">仮</span> ステーションの位置と大字の地区割り（宍喰2の小谷・船津・久尾以外）。えらんだ場所は端末内だけに保存。</p>
     </section>
 
     <!-- PLACES -->
     <section id="v-place" hidden aria-labelledby="h-place">
-      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <div class="backbar"><button type="button" data-tab="dict">‹ 戻る</button></div>
       <h2 id="h-place">持ち込み・相談</h2>
       <div class="call-card">
-        <p>分け方が分からないときは</p>
+        <p>分からないときは</p>
         <p style="font-size:20px;font-weight:700">海陽町役場 住民環境課</p>
         <p class="tel">0884-73-4152</p>
         <a class="btn" href="tel:0884734152">電話をかける</a>
@@ -379,7 +377,7 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
         <div class="map" id="facMap" role="application" aria-label="回収場所の地図"></div>
         <div class="map-loading" id="facMapLoading">地図を読みこんでいます…</div>
       </div>
-      <div class="map-off" id="facMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">電波が届かないか、地図を読みこめませんでした。下の一覧で住所と電話番号をご確認ください。</span></div>
+      <div class="map-off" id="facMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">下の一覧に住所と電話。</span></div>
       <div class="map-legend"><span><i class="lg-fac"></i>役場の庁舎・回収拠点</span><span><i class="lg-ctr"></i>海部美化センター（持ち込み）</span><span id="facLegendMe" hidden><i class="lg-me"></i>わたしのごみ出し場所</span></div>
 
       <h3>役場で回収しているもの</h3>
@@ -391,23 +389,22 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
         </ul>
       </div>
       <div id="facList"></div>
-      <p class="note-s"><span class="ok-real">住所確認済み</span> は、地図と町の資料で住所を確かめた場所です（2026年12月20日時点）。受付時間はまだ確認できていないため <span class="ph">要確認</span> としています。</p>
+      <p class="note-s"><span class="ok-real">確認済み</span>＝住所を確認（2026年12月20日時点）。受付時間は <span class="ph">要確認</span>。</p>
 
       <h3>町では集めないもの</h3>
       <div class="place" style="border-left:8px solid var(--c-fuka)">
         <h3>家電リサイクル品</h3>
         <p style="font-size:17px">エアコン、テレビ、冷蔵庫・冷凍庫、洗濯機・衣類乾燥機、パソコン・モニター</p>
-        <p class="note-s">買ったお店か、買い替えるお店に引き取りを頼んでください（収集運搬料金とリサイクル料金がかかります）。</p>
+        <p class="note-s">買ったお店か買い替えるお店に引き取りを頼む（料金あり）。</p>
       </div>
       <div class="place" style="border-left:8px solid var(--c-fuka)">
         <h3>美化センターに持ち込めないもの</h3>
         <p style="font-size:17px">タイヤ、自動車用バッテリー、消火器、農業用ビニール、建築廃材、薬品類、灯油・ガソリンなど燃えやすいもの、自動車・バイク、太陽熱温水器 など</p>
-        <p class="note-s">出し方は住民環境課（0884-73-4152）にご相談ください。</p>
+        <p class="note-s">出し方は住民環境課へ（0884-73-4152）。</p>
       </div>
     </section>
   </main>
 
-  <footer>この画面は「ふるるんアプリ」ごみ分別機能の試作です。区分と注意点は2026年度の海陽町ゴミ収集カレンダー（分別ガイド）をもとにしていますが、品目の一部と収集曜日・回収拠点の受付時間はサンプルです。</footer>
 
   <div class="menu-wrap" id="menuWrap" hidden>
     <div class="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" id="menuPanel">
@@ -415,17 +412,17 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
       <div class="menu-body">
         <p class="menu-area" id="menuArea"></p>
         <ul class="menu-list">
-          <li><button type="button" data-mtab="dict"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><span class="mt">品目をさがす<small>分別辞典・50音・種類から</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="dict"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><span class="mt">品目をさがす<small>50音・種類・区分から</small></span><span class="go" aria-hidden="true">›</span></button></li>
         </ul>
         <p class="menu-group">収集日</p>
         <ul class="menu-list">
-          <li><button type="button" data-mtab="home"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><span class="mt">今日・明日のごみ<small>わたしの地区の収集</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="home"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><span class="mt">今日・明日のごみ<small>地区の収集</small></span><span class="go" aria-hidden="true">›</span></button></li>
           <li><button type="button" data-mtab="cal"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="mt">収集カレンダー<small>月ごとの収集日</small></span><span class="go" aria-hidden="true">›</span></button></li>
         </ul>
         <p class="menu-group">地図</p>
         <ul class="menu-list">
-          <li><button type="button" data-mtab="spot"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="mt">ごみ出し場所<small>地図でえらぶと地区が決まります</small></span><span class="go" aria-hidden="true">›</span></button></li>
-          <li><button type="button" data-mtab="place"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="mt">持ち込み・相談<small>回収場所の地図と電話番号</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="spot"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="mt">ごみ出し場所<small>地図でえらぶ</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="place"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="mt">持ち込み・相談<small>回収場所と電話</small></span><span class="go" aria-hidden="true">›</span></button></li>
         </ul>
         <p class="menu-group">わからないとき</p>
         <ul class="menu-list">
@@ -444,11 +441,11 @@ footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
 "use strict";
 /* ---------- 区分マスタ ---------- */
 var CATS = {
-  kanen:  {name:"可燃ごみ", short:"可燃", how:"指定ごみ袋に入れて集積所へ", collect:true},
-  funen:  {name:"不燃ごみ", short:"不燃", how:"指定ごみ袋に入れて集積所へ", collect:true},
-  sodai:  {name:"粗大ごみ", short:"粗大", how:"指定ごみシールを貼って集積所へ", collect:true},
-  kiken:  {name:"危険ごみ", short:"危険", how:"中身を使い切り、穴を開けてから集積所へ", collect:true},
-  shigen: {name:"資源ごみ", short:"資源", how:"集積所の指定コンテナへ種類ごとに", collect:true},
+  kanen:  {name:"可燃ごみ", short:"可燃", how:"指定ごみ袋に入れてごみ出し場所へ", collect:true},
+  funen:  {name:"不燃ごみ", short:"不燃", how:"指定ごみ袋に入れてごみ出し場所へ", collect:true},
+  sodai:  {name:"粗大ごみ", short:"粗大", how:"指定ごみシールを貼ってごみ出し場所へ", collect:true},
+  kiken:  {name:"危険ごみ", short:"危険", how:"中身を使い切り、穴を開けてからごみ出し場所へ", collect:true},
+  shigen: {name:"資源ごみ", short:"資源", how:"ごみ出し場所の指定コンテナへ種類ごとに", collect:true},
   kyoten: {name:"拠点回収", short:"拠点", how:"役場各庁舎などの回収場所へ持ち込み", collect:false},
   fuka:   {name:"町では収集しません", short:"収集不可", how:"お店や専門業者に依頼／住民環境課へ相談", collect:false}
 };
@@ -463,7 +460,6 @@ var LIFE = {
   daily:{name:"日用品・その他", sub:"傘・おもちゃ"},
   danger:{name:"危険なもの", sub:"スプレー・薬品"}
 };
-var SAMPLE_NOTE = "サンプル";
 
 /* ---------- 品目（サンプルデータ） ----------
    [品名, よみ, 区分, 資源細目, 生活カテゴリ, 注意点(|区切り), 別名(,区切り)] */
@@ -476,7 +472,7 @@ var RAW = [
  ["色つきトレイ","いろつきとれい","kanen",0,"kitchen","色や柄のあるトレイは可燃ごみ|白色の食品トレイは資源ごみへ","トレー,肉のトレイ,刺身のトレイ"],
  ["白色トレイ（食品用）","はくしょくとれい","shigen",9,"kitchen","発泡スチロール製で白色・食品用のものだけ|洗って乾かしてから","白いトレイ,トレー,しろいとれい"],
  ["マヨネーズの容器","まよねーずのようき","kanen",0,"kitchen","",""],
- ["食用油（使い終わった油）","しょくようあぶら","kyoten",0,"kitchen","役場各庁舎の回収場所へ|持ち込み方法は住民環境課で確認（サンプル）","てんぷら油,天ぷら油,油"],
+ ["食用油（使い終わった油）","しょくようあぶら","kyoten",0,"kitchen","役場各庁舎の回収場所へ|持ち込み方法は住民環境課で確認","てんぷら油,天ぷら油,油"],
  ["ペットボトル","ぺっとぼとる","shigen",8,"kitchen","キャップとラベルを外す|中を水で洗う|汚れが落ちないものは可燃ごみ","PET,PETボトル,飲料ボトル"],
  ["ペットボトルのキャップ","ぺっとぼとるのきゃっぷ","kanen",0,"plastic","硬いプラスチックは可燃ごみ（合成製品）","ふた,キャップ"],
  ["汚れが落ちないペットボトル","よごれがおちないぺっとぼとる","kanen",0,"plastic","資源の対象外になったPETボトルは可燃ごみ",""],
@@ -525,7 +521,7 @@ var RAW = [
  ["電気ストーブ","でんきすとーぶ","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","ヒーター"],
  ["トースター","とーすたー","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","オーブントースター"],
  ["炊飯器（電気）","すいはんき","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","炊飯ジャー"],
- ["小型家電（家庭用電化製品）","こがたかでん","kyoten",0,"elec","令和8年度から役場各庁舎で回収|対象品目の詳細は住民環境課で確認（サンプル）","家電,小型家電"],
+ ["小型家電（家庭用電化製品）","こがたかでん","kyoten",0,"elec","令和8年度から役場各庁舎で回収|対象品目の詳細は住民環境課で確認","家電,小型家電"],
  ["掃除機","そうじき","sodai",0,"elec","モーター付きの家電は粗大ごみ","クリーナー"],
  ["扇風機","せんぷうき","sodai",0,"elec","モーター付きの家電は粗大ごみ",""],
  ["電子レンジ","でんしれんじ","sodai",0,"elec","","レンジ"],
@@ -557,13 +553,13 @@ var RAW = [
  ["冷蔵庫・冷凍庫","れいぞうこ","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","冷凍庫"],
  ["洗濯機・衣類乾燥機","せんたくき","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","乾燥機"],
  ["パソコン・モニター","ぱそこん","fuka",0,"elec","町では収集しません|買ったお店か買い替えるお店に引き取りを依頼","PC,ディスプレイ"],
- ["タイヤ","たいや","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください",""],
- ["自動車用バッテリー","じどうしゃようばってりー","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","車のバッテリー"],
- ["消火器","しょうかき","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください",""],
- ["農業用ビニール","のうぎょうようびにーる","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","マルチ,ハウスビニール"],
- ["灯油・ガソリン","とうゆ","fuka",0,"danger","燃えやすいものは持ち込めません|住民環境課へご相談ください","ガソリン,オイル"],
- ["薬品類","やくひんるい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","農薬,薬品"],
- ["建築廃材","けんちくはいざい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","瓦,ブロック,コンクリート"]
+ ["タイヤ","たいや","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談",""],
+ ["自動車用バッテリー","じどうしゃようばってりー","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談","車のバッテリー"],
+ ["消火器","しょうかき","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談",""],
+ ["農業用ビニール","のうぎょうようびにーる","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談","マルチ,ハウスビニール"],
+ ["灯油・ガソリン","とうゆ","fuka",0,"danger","燃えやすいものは持ち込めません|住民環境課へ相談","ガソリン,オイル"],
+ ["薬品類","やくひんるい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談","農薬,薬品"],
+ ["建築廃材","けんちくはいざい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へ相談","瓦,ブロック,コンクリート"]
 ];
 var ITEMS = RAW.map(function(r,i){return {id:i,name:r[0],kana:r[1],cat:r[2],sub:r[3],life:r[4],notes:r[5]?r[5].split("|"):[],syn:r[6]?r[6].split(","):[]};});
 
@@ -583,7 +579,7 @@ var HOLIDAYS = ["2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06"
 var DOW = ["日","月","火","水","木","金","土"];
 
 /* ---------- 状態 ---------- */
-var state = {area: load("area") || "", tab:"home", mode:"kana", ym:null, sel:null, lastFocus:null};
+var state = {area: load("area") || "", tab:"home", mode:"", ym:null, sel:null, lastFocus:null};
 function load(k){try{return localStorage.getItem("furuurun-gomi-"+k);}catch(e){return null;}}
 function save(k,v){try{localStorage.setItem("furuurun-gomi-"+k,v);}catch(e){}}
 var $ = function(id){return document.getElementById(id);};
@@ -644,7 +640,7 @@ function renderList(items,title,emptyQuery,keepFocus){
   $("resTitle").textContent=title;
   var ul=$("resList");
   if(!items.length){
-    ul.innerHTML='<li class="empty"><p style="font-size:19px;font-weight:700">「'+esc(emptyQuery||"")+'」は見つかりませんでした。</p><p>別の呼び方や、ひらがなで試してください。分からないときは住民環境課にお電話ください。</p><a class="btn btn-primary" href="tel:0884734152">住民環境課に電話（0884-73-4152）</a></li>';
+    ul.innerHTML='<li class="empty"><p style="font-size:19px;font-weight:700">「'+esc(emptyQuery||"")+'」は見つかりませんでした。</p><p>別の呼び方か、ひらがなでさがす。分からないときは住民環境課へ。</p><a class="btn btn-primary" href="tel:0884734152">住民環境課に電話（0884-73-4152）</a></li>';
   } else {
     ul.innerHTML=items.map(function(it){
       return '<li><button type="button" class="item bd-'+it.cat+'" data-item="'+it.id+'"><span class="nm">'+esc(it.name)+'<small>'+esc(it.kana)+'</small></span><span class="tag bg-'+it.cat+'">'+tagLabel(it)+'</span></button></li>';
@@ -671,13 +667,13 @@ function showTab(tab){
 function renderHome(){
   var area=areaById(state.area), box=$("todayCards");
   if(!area){
-    box.innerHTML='<div class="day-card is-today"><p style="font-size:20px;font-weight:700;margin-bottom:6px">ごみを出す場所をえらんでください</p><p class="note-s">地図で場所をえらぶと地区が決まり、今日と明日のごみがここに出ます。</p><button type="button" class="btn btn-primary" data-go="spot">地図でごみ出し場所をえらぶ</button><p class="note-s" style="margin:12px 0 6px">地区が分かっている方は、ここからもえらべます。</p><div class="area-grid" style="margin:0">'+areaButtons()+'</div></div>';
+    box.innerHTML='<div class="day-card is-today"><p style="font-size:20px;font-weight:700;margin-bottom:6px">ごみ出し場所をえらぶ</p><p class="note-s">地図でえらぶと、今日・明日のごみが出ます。</p><button type="button" class="btn btn-primary" data-go="spot">地図でえらぶ</button><p class="note-s" style="margin:12px 0 6px">地区を直接えらぶ</p><div class="area-grid" style="margin:0">'+areaButtons()+'</div></div>';
     renderHomeSpot();
     return;
   }
   var t=new Date(), tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);
   box.innerHTML=dayCard(area,t,"今日",true)+dayCard(area,tm,"明日",false)+
-    '<p class="note-s">'+esc(area.sub)+'の収集日を表示しています（サンプルの曜日を含みます）。</p>';
+    '<p class="note-s">'+esc(area.sub)+'の収集日（仮の曜日を含む）。</p>';
   renderHomeSpot();
 }
 function dayCard(area,d,label,isToday){
@@ -685,7 +681,7 @@ function dayCard(area,d,label,isToday){
   var chips = cs.length ? cs.map(function(c){return '<span class="chip bg-'+c+'">'+CATS[c].name+'</span>';}).join("")
     : '<span class="chip none">'+(isYearEnd(d)?"年末年始のため収集はありません":"収集はありません")+'</span>';
   return '<div class="day-card'+(isToday?' is-today':'')+'"><div class="when"><b>'+label+'</b>'+jpDate(d)+'</div><div class="chips">'+chips+'</div>'+
-    (isToday&&cs.length?'<p class="rule">朝8時までに出してください。</p>':'')+'</div>';
+    (isToday&&cs.length?'<p class="rule">朝8時まで。</p>':'')+'</div>';
 }
 function areaButtons(){
   return AREAS.map(function(a){return '<button type="button" data-area="'+a.id+'" aria-pressed="'+(state.area===a.id)+'">'+esc(a.name)+'<small>'+esc(a.sub)+'</small></button>';}).join("");
@@ -704,12 +700,12 @@ function renderIndex(){
   var lc={}; ITEMS.forEach(function(it){lc[it.life]=(lc[it.life]||0)+1;});
   $("lifePanel").innerHTML=Object.keys(LIFE).map(function(k){return '<button type="button" data-life="'+k+'">'+LIFE[k].name+'<span>'+LIFE[k].sub+'（'+(lc[k]||0)+'）</span></button>';}).join("");
   $("catLegend").innerHTML=Object.keys(CATS).map(function(k){return '<button type="button" class="bg-'+k+'" data-cat="'+k+'">'+CATS[k].name+'</button>';}).join("");
-  $("itemCount").textContent=ITEMS.length;
 }
 function setMode(m){
+  if(state.mode===m)m="";  /* 同じボタンをもう一度押したら閉じる */
   state.mode=m;
-  $("segKana").setAttribute("aria-pressed",m==="kana"); $("segLife").setAttribute("aria-pressed",m==="life");
-  $("kanaPanel").hidden=(m!=="kana"); $("lifePanel").hidden=(m!=="life");
+  $("segKana").setAttribute("aria-pressed",m==="kana"); $("segLife").setAttribute("aria-pressed",m==="life"); $("segCat").setAttribute("aria-pressed",m==="cat");
+  $("kanaPanel").hidden=(m!=="kana"); $("lifePanel").hidden=(m!=="life"); $("catLegend").hidden=(m!=="cat");
 }
 function backToIndex(){$("dictIndex").hidden=false;$("dictResults").hidden=true;window.scrollTo(0,0);}
 
@@ -725,7 +721,7 @@ function openItem(id,opener){
   if(c.collect){
     if(area){
       var nd=nextDate(area,it.cat,new Date());
-      html+='<div class="box next"><h4>'+esc(area.name)+'地区の次の収集日（サンプル）</h4><div class="v">'+(nd?jpDate(nd):"カレンダーで確認してください")+'</div><p class="note-s" style="margin:4px 0 0">朝8時までに集積所へ</p></div>';
+      html+='<div class="box next"><h4>'+esc(area.name)+'地区の次の収集日（仮）</h4><div class="v">'+(nd?jpDate(nd):"カレンダーで確認")+'</div><p class="note-s" style="margin:4px 0 0">朝8時まで。ごみ出し場所へ</p></div>';
     } else {
       html+='<div class="box next"><h4>次の収集日</h4><p style="margin:0 0 6px">地区をえらぶと、次の収集日が出ます。</p><div class="area-grid" style="margin:0">'+areaButtons()+'</div></div>';
     }
@@ -733,7 +729,7 @@ function openItem(id,opener){
   } else {
     html+='<button type="button" class="btn btn-line" data-go="place">回収場所・相談先を見る</button>';
   }
-  html+='<a class="btn btn-primary" href="tel:0884734152">住民環境課に電話する</a></div>';
+  html+='<a class="btn btn-primary" href="tel:0884734152">住民環境課に電話</a></div>';
   $("sheet").innerHTML=html; $("sheetWrap").hidden=false; document.body.style.overflow="hidden";
   $("closeSheet").focus();
 }
@@ -766,13 +762,13 @@ function renderCal(){
   $("legend").innerHTML=[["kanen","可燃","可燃ごみ"],["funen","不粗","不燃・粗大ごみ"],["shigen","資源","資源ごみ"],["kiken","危険","危険ごみ"]].map(function(x){return '<span><i class="bg-'+x[0]+'">'+x[1]+'</i>'+x[2]+'</span>';}).join("");
   $("rules").innerHTML=area.rules.map(function(r){
     var nm=r.with?"不燃・粗大":CATS[r.cat].short;
-    return '<li><span class="chip bg-'+r.cat+'">'+nm+'</span><span>'+ruleText(r)+(r.ok?'<span class="ok-tag">公開資料で確認</span>':'<span class="sm-tag">サンプル</span>')+'</span></li>';
+    return '<li><span class="chip bg-'+r.cat+'">'+nm+'</span><span>'+ruleText(r)+(r.ok?'<span class="ok-tag">確認済み</span>':'<span class="sm-tag">仮</span>')+'</span></li>';
   }).join("");
   renderDay(area);
 }
 function renderDay(area){
   var k=state.sel, box=$("dayDetail");
-  if(!k){box.innerHTML='<p class="note-s" style="margin:0">日付を押すと、その日に出せるごみが表示されます。</p>';return;}
+  if(!k){box.innerHTML='<p class="note-s" style="margin:0">日付を押すと、その日のごみが出ます。</p>';return;}
   var p=k.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]), cs=catsOn(area,d);
   box.innerHTML='<h4>'+jpDate(d)+(isHoliday(d)?"・祝日":"")+'</h4><div class="chips">'+(cs.length?cs.map(function(c){return '<span class="chip bg-'+c+'">'+CATS[c].name+'</span>';}).join(""):'<span class="chip none">'+(isYearEnd(d)?"年末年始のため収集なし":"収集はありません")+'</span>')+'</div>';
 }
@@ -782,7 +778,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("button,a"); if(!b)return;
   if(b.dataset.tab){ if(b.dataset.tab==="dict")backToIndex(); showTab(b.dataset.tab); return; }
   if(b.dataset.area){ setArea(b.dataset.area); if(!$("sheetWrap").hidden){ var id=state.openId; if(id!=null)openItem(id,state.lastFocus);} return; }
-  if(b.dataset.go){ var g=b.dataset.go; if(!$("sheetWrap").hidden)closeSheet(); if(g==="dict"){backToIndex();setMode(b.dataset.mode||"kana");} showTab(g); return; }
+  if(b.dataset.go){ var g=b.dataset.go; if(!$("sheetWrap").hidden)closeSheet(); if(g==="dict"){backToIndex(); if(b.dataset.mode)setMode(b.dataset.mode);} showTab(g); return; }
   if(b.dataset.row){ var r=b.dataset.row; renderList(ITEMS.filter(function(it){return rowOf(it)===r;}).sort(byKana), r+"行の品目"); return; }
   if(b.dataset.life){ var l=b.dataset.life; renderList(ITEMS.filter(function(it){return it.life===l;}).sort(byKana), LIFE[l].name); return; }
   if(b.dataset.cat){ var c=b.dataset.cat; renderList(ITEMS.filter(function(it){return it.cat===c;}).sort(function(a,z){return (a.sub-z.sub)||byKana(a,z);}), CATS[c].name); return; }
@@ -795,7 +791,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheetWr
 /* ---------- メニュー ---------- */
 function renderMenuArea(){
   var area=areaById(state.area), p=state.spot;
-  $("menuArea").innerHTML = area ? 'いまの地区：<b>'+esc(area.name)+'</b>'+(p?'<br>ごみ出し場所：'+esc(p.label):'') : 'まだ地区がえらばれていません。「ごみ出し場所」からえらべます。';
+  $("menuArea").innerHTML = area ? 'いまの地区：<b>'+esc(area.name)+'</b>'+(p?'<br>ごみ出し場所：'+esc(p.label):'') : '地区はまだ未設定。「ごみ出し場所」からえらぶ。';
 }
 function openMenu(){
   state.menuFocus=document.activeElement;
@@ -820,6 +816,7 @@ document.addEventListener("click",function(e){
 
 $("segKana").addEventListener("click",function(){setMode("kana");});
 $("segLife").addEventListener("click",function(){setMode("life");});
+$("segCat").addEventListener("click",function(){setMode("cat");});
 $("backIndex").addEventListener("click",backToIndex);
 $("prevM").addEventListener("click",function(){var y=state.ym[0],m=state.ym[1]-1;if(m<0){m=11;y--;}state.ym=[y,m];state.sel=null;renderCal();});
 $("nextM").addEventListener("click",function(){var y=state.ym[0],m=state.ym[1]+1;if(m>11){m=0;y++;}state.ym=[y,m];state.sel=null;renderCal();});
@@ -871,7 +868,7 @@ var FACS = [
  {no:4,name:"浅川漁村センター",sub:"浅川出張所と同じ建物",addr:"徳島県海部郡海陽町浅川字川ヨリ東26-4",tel:"",lat:33.62525,lng:134.36216,
   items:["電池・蛍光灯・電球"]},
  {no:5,name:"海南庁舎 川上出張所",addr:"徳島県海部郡海陽町神野字高尾56-3",tel:"0884-75-2001",lat:33.66180,lng:134.31127,
-  items:["電池・蛍光灯・電球"],memo:"町の資料には「旧川上出張所」（高尾46-1）も別にあります。回収をどちらで受けているかは要確認です。"},
+  items:["電池・蛍光灯・電球"],memo:"資料には「旧川上出張所」（高尾46-1）もあり。回収場所は要確認。"},
  {no:6,name:"海部美化センター",sub:"海部郡衛生処理事務組合（牟岐町）",addr:"徳島県海部郡牟岐町大字内妻字白木139-1",tel:"0884-72-2614",lat:33.65725,lng:134.40981,
   items:["自分で持ち込むごみ","一度にたくさん出るごみ"],center:true}
 ];
@@ -939,7 +936,7 @@ function openSpot(){
       addTiles(spotMap,function(){showMapOff("spotMapBox","spotMapOff","spotMapLoading");$("spotLegend").hidden=true;});
       spotMap.whenReady(function(){$("spotMapLoading").hidden=true;});
       STATIONS.forEach(function(s){
-        L.marker([s.lat,s.lng],{icon:iconSt(),title:s.name+"（サンプル）",keyboard:true}).addTo(spotMap)
+        L.marker([s.lat,s.lng],{icon:iconSt(),title:s.name+"（仮）",keyboard:true}).addTo(spotMap)
          .on("click",function(){setDraft(s.lat,s.lng,s.name);});
       });
       spotMap.on("click",function(e){setDraft(e.latlng.lat,e.latlng.lng);});
@@ -971,16 +968,16 @@ function renderSpotCard(){
   if(draft){
     c.innerHTML='<p class="lbl">えらんでいる場所</p><p class="val">'+esc(draft.label)+'</p>'+
       '<p style="margin:0 0 4px">地区：<span class="area-v">'+AREA_LABEL[draft.area]+'</span></p>'+
-      (draft.far?'<p class="note-s" style="margin:6px 0 0">町の集落から離れた場所です。地区が合っているか確かめてください。</p>':'')+
-      (draft.station?'<p class="note-s" style="margin:6px 0 0"><span class="sm-tag">サンプル</span> 仮置きのごみステーションです。</p>':'')+
+      (draft.far?'<p class="note-s" style="margin:6px 0 0">集落から離れています。地区を確認。</p>':'')+
+      (draft.station?'<p class="note-s" style="margin:6px 0 0"><span class="sm-tag">仮</span> ステーションの位置</p>':'')+
       '<button type="button" class="btn btn-primary" id="spotSave">この場所に決める</button>'+
-      (cur?'<button type="button" class="btn btn-line" id="spotCancel">やめる（いまの場所のまま）</button>':'');
+      (cur?'<button type="button" class="btn btn-line" id="spotCancel">やめる</button>':'');
   } else if(cur){
     c.innerHTML='<p class="lbl">いまのごみ出し場所</p><p class="val">'+esc(cur.label)+'</p>'+
       '<p style="margin:0">地区：<span class="area-v">'+AREA_LABEL[cur.area]+'</span></p>'+
-      '<p class="note-s" style="margin:8px 0 0">変えるときは、地図を押すか下の集落からえらびます。</p>';
+      '<p class="note-s" style="margin:8px 0 0">変えるときは地図か集落名から。</p>';
   } else {
-    c.innerHTML='<p class="lbl">ごみ出し場所</p><p class="val" style="font-size:19px">まだえらばれていません</p><p class="note-s" style="margin:0">地図を押すと赤いピンが立ちます。四角の印はごみステーション（サンプル）で、押すとその場所をえらべます。</p>';
+    c.innerHTML='<p class="lbl">ごみ出し場所</p><p class="val" style="font-size:19px">まだえらばれていません</p><p class="note-s" style="margin:0">地図を押すとピンが立ちます。四角はステーション（仮）。</p>';
   }
 }
 function saveSpot(){
@@ -993,11 +990,11 @@ function saveSpot(){
 }
 function renderVillages(q){
   var n=norm(q), list=VILLAGES.filter(function(v){return !n||norm(v.name).indexOf(n)>=0||norm(v.kana).indexOf(n)>=0;});
-  if(!list.length){$("vilList").innerHTML='<p class="empty" style="margin:0">「'+esc(q)+'」に合う大字が見つかりませんでした。漢字かひらがなで、大字の名前を入れてください。</p>';return;}
+  if(!list.length){$("vilList").innerHTML='<p class="empty" style="margin:0">「'+esc(q)+'」は見つかりません。漢字かひらがなで入力。</p>';return;}
   var html="";
   ["kawakami","kawahigashi","kaifu","shishikui2"].forEach(function(a){
     var g=list.filter(function(v){return v.area===a;}); if(!g.length)return;
-    html+='<p class="vil-group">'+AREA_LABEL[a]+(a==="shishikui2"?"":'<span class="sm-tag">地区割りはサンプル</span>')+'</p><div class="vil-list">'+
+    html+='<p class="vil-group">'+AREA_LABEL[a]+(a==="shishikui2"?"":'<span class="sm-tag">地区割りは仮</span>')+'</p><div class="vil-list">'+
       g.map(function(v){return '<button type="button" data-vil="'+esc(v.name)+'">'+esc(v.name)+'</button>';}).join("")+'</div>';
   });
   $("vilList").innerHTML=html;
@@ -1012,8 +1009,8 @@ function renderHomeSpot(){
   var p=state.spot, tx=$("homeSpotTx");
   if(!tx)return;
   $("homeSpot").hidden=!state.area&&!p; /* 未設定時は大きなカード側に案内がある */
-  tx.innerHTML = p ? 'ごみ出し場所：'+esc(p.label)+'<small>'+AREA_LABEL[p.area]+'・押すと地図で変更できます</small>'
-                   : 'ごみ出し場所を地図でえらぶ<small>えらんだ場所から地区を決めます</small>';
+  tx.innerHTML = p ? 'ごみ出し場所：'+esc(p.label)+'<small>'+AREA_LABEL[p.area]+'・押すと地図で変更</small>'
+                   : 'ごみ出し場所を地図でえらぶ<small>えらんだ場所で地区が決まる</small>';
 }
 
 /* ---------- 持ち込み・相談の地図と一覧 ---------- */
@@ -1026,7 +1023,7 @@ function renderFacList(){
     return '<div class="place" id="fac-'+f.no+'"><h3><span class="fac-num'+(f.center?' center':'')+'" aria-hidden="true">'+f.no+'</span>'+esc(f.name)+'</h3>'+
       (f.sub?'<p class="note-s" style="margin:0">'+esc(f.sub)+'</p>':'')+
       '<ul class="pts" style="margin-top:6px">'+f.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>'+
-      '<dl><dt>住所</dt><dd>'+esc(f.addr)+' <span class="ok-real">住所確認済み</span></dd>'+
+      '<dl><dt>住所</dt><dd>'+esc(f.addr)+' <span class="ok-real">確認済み</span></dd>'+
       (f.tel?'<dt>電話</dt><dd>'+f.tel+'</dd>':'')+
       '<dt>受付時間</dt><dd><span class="ph">要確認</span></dd>'+
       (d!=null?'<dt>距離</dt><dd class="dist">ごみ出し場所から 約'+fmtDist(d)+'（直線）</dd>':'')+'</dl>'+
