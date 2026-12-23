@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D4E6B">
+<title>ごみ分別（試作）｜ふるるんアプリ 海陽町</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#F4F6F5; --card:#FFFFFF; --ink:#1C2A30; --muted:#4D5B61; --line:#D5DDDA;
+  --accent:#1D4E6B; --accent-soft:#E3EDF2; --sample:#FFF4D6; --sample-ink:#6B4E00;
+  --c-kanen:#B5432A; --c-funen:#2A64A8; --c-sodai:#6E4A94; --c-kiken:#E8B500;
+  --c-shigen:#2C7A4B; --c-kyoten:#0D7468; --c-fuka:#56606A;
+  --font:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#C9D3D0;color:var(--ink);font:19px/1.6 var(--font)}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:var(--ground);position:relative;padding-bottom:24px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff}
+.top-row{display:flex;align-items:center;gap:10px;padding:12px 16px 10px}
+.top h1{font-size:21px;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
+.top h1 small{display:block;font-size:13px;font-weight:400;opacity:.85;letter-spacing:.05em}
+.area-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:16px;min-height:44px}
+.sample-bar{background:var(--sample);color:var(--sample-ink);font-size:14px;line-height:1.45;padding:7px 16px;border-bottom:1px solid #EBD9A6}
+.sample-bar b{font-weight:700}
+
+main{padding:16px}
+section[hidden]{display:none}
+h2{font-size:22px;margin:4px 0 12px;line-height:1.3}
+h3{font-size:19px;margin:22px 0 10px;line-height:1.35}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.note-s{font-size:15px;color:var(--muted);line-height:1.55}
+
+/* search */
+.search{display:flex;gap:8px;margin-bottom:6px}
+.search input{flex:1;min-width:0;height:58px;border:2px solid var(--accent);border-radius:12px;padding:0 14px;font-size:20px;background:#fff}
+.search input::placeholder{color:#6F7C81}
+.search button{width:64px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:700}
+
+/* today cards */
+.today{display:grid;gap:12px}
+.day-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);padding:14px 16px}
+.day-card .when{font-size:17px;color:var(--muted);margin-bottom:6px}
+.day-card .when b{color:var(--ink);font-size:20px;margin-right:6px}
+.day-card.is-today{border:2px solid var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:8px 14px;font-weight:700;font-size:20px;color:#fff;line-height:1.2}
+.chip.none{background:#ECEFEE;color:var(--muted);font-weight:400;font-size:18px}
+.rule{font-size:16px;margin-top:10px;color:var(--muted)}
+
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.quick button{min-height:76px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;text-align:left;padding:12px 14px;font-size:18px;font-weight:700;line-height:1.3}
+.quick button span{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+
+/* category colour helpers */
+.bg-kanen{background:var(--c-kanen);color:#fff}.bg-funen{background:var(--c-funen);color:#fff}
+.bg-sodai{background:var(--c-sodai);color:#fff}.bg-kiken{background:var(--c-kiken);color:#1C2A30}
+.bg-shigen{background:var(--c-shigen);color:#fff}.bg-kyoten{background:var(--c-kyoten);color:#fff}
+.bg-fuka{background:var(--c-fuka);color:#fff}
+.bd-kanen{border-left-color:var(--c-kanen)}.bd-funen{border-left-color:var(--c-funen)}
+.bd-sodai{border-left-color:var(--c-sodai)}.bd-kiken{border-left-color:var(--c-kiken)}
+.bd-shigen{border-left-color:var(--c-shigen)}.bd-kyoten{border-left-color:var(--c-kyoten)}
+.bd-fuka{border-left-color:var(--c-fuka)}
+
+/* index tabs */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#E2E8E6;border-radius:12px;padding:4px;gap:4px;margin:14px 0 12px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:50px;font-size:18px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(28,42,48,.15)}
+.kana-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kana-grid button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:24px;font-weight:700}
+.kana-grid button:disabled{color:#AAB4B2;background:#EEF1F0}
+.life-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.life-grid button{min-height:64px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700;text-align:left;padding:10px 12px;line-height:1.3}
+.life-grid button span{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.cat-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cat-legend button{border:0;border-radius:8px;padding:6px 10px;font-size:15px;font-weight:700;min-height:40px}
+
+/* results */
+.results-head{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.results-head h2{margin:0;flex:1;font-size:20px}
+.back{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-size:16px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:8px solid;border-radius:12px;padding:12px 12px 12px 14px;text-align:left;min-height:66px}
+.item .nm{flex:1;font-size:20px;font-weight:700;line-height:1.3}
+.item .nm small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.item .tag{flex:none;border-radius:8px;padding:5px 9px;font-size:15px;font-weight:700;line-height:1.25;text-align:center;max-width:9.5em}
+.empty{background:#fff;border:1px dashed #A9B6B3;border-radius:var(--radius);padding:16px}
+
+/* detail sheet */
+.sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(20,32,38,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap[hidden]{display:none}
+.sheet{background:var(--ground);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-head{padding:18px 18px 16px;border-radius:20px 20px 0 0;position:relative}
+.sheet-head .catname{font-size:16px;font-weight:700;opacity:.95}
+.sheet-head .big{font-size:30px;font-weight:800;line-height:1.2;margin:2px 0 4px}
+.sheet-head .itemname{font-size:18px}
+.close{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:inherit;font-size:26px;line-height:1}
+.sheet-body{padding:16px 18px 28px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.box h4{margin:0 0 6px;font-size:16px;color:var(--muted);font-weight:700}
+.box .v{font-size:20px;font-weight:700;line-height:1.4}
+.pts{margin:0;padding:0;list-style:none}
+.pts li{position:relative;padding-left:22px;margin:4px 0;font-size:18px}
+.pts li::before{content:"";position:absolute;left:4px;top:.6em;width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.next{background:var(--accent-soft);border-color:#BCD3DE}
+.next .v{color:var(--accent);font-size:23px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:12px;border:0;font-size:19px;font-weight:700;text-decoration:none;margin-top:8px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-line{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+
+/* calendar */
+.area-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.area-grid button{min-height:62px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:700;line-height:1.25;padding:6px}
+.area-grid button small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.area-grid button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.area-grid button[aria-pressed="true"] small{color:#DCE8EE}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}
+.month-nav h3{margin:0;font-size:22px}
+.month-nav button{width:56px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cal .dow{background:#EEF2F1;text-align:center;font-size:15px;font-weight:700;padding:4px 0}
+.cal .dow.sun{color:#B3261E}.cal .dow.sat{color:#1F5FA8}
+.cal .d{background:#fff;min-height:70px;padding:3px 2px 4px;border:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px}
+.cal .d.out{background:#F6F8F7;color:#B4BDBB}
+.cal .d .n{font-weight:700;line-height:1.3}
+.cal .d.sun .n,.cal .d.hol .n{color:#B3261E}.cal .d.sat .n{color:#1F5FA8}
+.cal .d.today{box-shadow:inset 0 0 0 3px var(--accent)}
+.cal .d.sel{background:#FFF7DD}
+.cal .mk{display:block;width:92%;border-radius:4px;font-size:13px;font-weight:700;line-height:1.35}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:26px;height:18px;border-radius:4px;font-style:normal;font-size:12px;text-align:center;font-weight:700;line-height:18px}
+.rules{list-style:none;padding:0;margin:0;background:#fff;border:1px solid var(--line);border-radius:12px}
+.rules li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:18px}
+.rules li:first-child{border-top:0}
+.rules .chip{font-size:16px;padding:5px 10px;min-width:6.6em;justify-content:center;white-space:nowrap}
+.ok-tag{font-size:12px;background:#E3F1E7;color:#1F5C38;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.sm-tag{font-size:12px;background:var(--sample);color:var(--sample-ink);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+
+/* places */
+.place{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.place h3{margin:0 0 6px;font-size:20px}
+.place dl{margin:8px 0 0;display:grid;grid-template-columns:5.2em 1fr;gap:4px 8px;font-size:17px}
+.place dt{color:var(--muted)}
+.place dd{margin:0}
+.ph{background:var(--sample);color:var(--sample-ink);border-radius:6px;padding:0 6px;font-size:15px}
+.call-card{background:var(--accent);color:#fff;border-radius:var(--radius);padding:16px}
+.call-card p{margin:0 0 4px}
+.call-card .tel{font-size:30px;font-weight:800;letter-spacing:.03em}
+.call-card .btn{background:#fff;color:var(--accent)}
+
+
+/* map */
+.map-box{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#E6ECEA}
+.map{height:320px;width:100%}
+.map-box.small .map{height:280px}
+.map-off{padding:18px 16px;background:#fff}
+.map-off b{display:block;font-size:19px;margin-bottom:4px}
+.map-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--muted);background:#E6ECEA;z-index:500}
+.map-sample{position:absolute;right:8px;top:8px;z-index:600;background:var(--sample);color:var(--sample-ink);border:1px solid #E2C877;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700;pointer-events:none}
+.leaflet-container{font:15px/1.4 var(--font)}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:24px}
+.pin-me{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#D2381E;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pin-me::after{content:"";position:absolute;left:9px;top:9px;width:10px;height:10px;border-radius:50%;background:#fff}
+.pin-st{width:22px;height:22px;border-radius:5px;background:#fff;border:3px dashed #2C7A4B;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pin-fac{width:32px;height:32px;border-radius:50%;background:var(--c-kyoten);color:#fff;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.pin-fac.center{background:#6E4A94}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:15px;color:var(--muted)}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-legend i{display:inline-block;flex:none}
+.lg-me{width:14px;height:14px;border-radius:50%;background:#D2381E}
+.lg-st{width:14px;height:14px;border-radius:3px;border:2px dashed #2C7A4B;background:#fff}
+.lg-fac{width:16px;height:16px;border-radius:50%;background:var(--c-kyoten)}
+.lg-ctr{width:16px;height:16px;border-radius:50%;background:#6E4A94}
+.spot-card{background:#fff;border:2px solid var(--accent);border-radius:var(--radius);padding:14px 16px;margin-top:12px}
+.spot-card .lbl{font-size:15px;color:var(--muted);margin:0}
+.spot-card .val{font-size:21px;font-weight:700;line-height:1.35;margin:2px 0 6px}
+.spot-card .area-v{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:18px}
+.vil-list{display:flex;flex-wrap:wrap;gap:8px}
+.vil-list button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:4px 14px;font-size:18px;font-weight:700}
+.vil-group{font-size:15px;color:var(--muted);font-weight:700;margin:12px 0 6px}
+.home-spot{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-top:12px;width:100%;text-align:left;min-height:68px}
+.home-spot .ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.home-spot .ic svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home-spot .tx{flex:1;font-size:18px;font-weight:700;line-height:1.35}
+.home-spot .tx small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.home-spot .go{color:var(--accent);font-size:22px}
+.fac-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--c-kyoten);color:#fff;font-size:16px;font-weight:800;margin-right:8px;vertical-align:2px}
+.fac-num.center{background:#6E4A94}
+.fac-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fac-acts a,.fac-acts button{min-height:50px;border-radius:10px;border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:4px 8px;line-height:1.3}
+.dist{font-size:15px;color:var(--accent);font-weight:700}
+.ok-real{font-size:12px;background:#E3F1E7;color:#1F5C38;border-radius:6px;padding:1px 6px;white-space:nowrap}
+/* menu button + menu panel */
+.menu-btn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;min-height:56px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:14px;font-weight:700;padding:4px 8px}
+.menu-btn svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.menu-wrap{position:fixed;inset:0;z-index:60;background:rgba(20,32,38,.5);display:flex;justify-content:center}
+.menu{background:var(--ground);width:100%;max-width:480px;height:100%;overflow:auto;animation:fadein .18s ease-out}
+@keyframes fadein{from{opacity:.3;transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.menu{animation:none}}
+.menu-head{position:sticky;top:0;background:var(--accent);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.menu-head h2{flex:1;margin:0;font-size:22px}
+.menu-close{min-width:64px;min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:700}
+.menu-body{padding:14px 16px 28px}
+.menu-area{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:16px;color:var(--muted)}
+.menu-area b{color:var(--ink);font-size:18px}
+.menu-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.menu-list button,.menu-list a{width:100%;display:flex;align-items:center;gap:14px;min-height:76px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;text-align:left;text-decoration:none;color:var(--ink)}
+.menu-list button[aria-current="page"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.menu-list .mi{flex:none;width:48px;height:48px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.menu-list .mi svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.menu-list .mt{flex:1;font-size:20px;font-weight:700;line-height:1.3}
+.menu-list .mt small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:2px}
+.menu-list .go{color:var(--accent);font-size:24px}
+.menu-group{font-size:15px;font-weight:700;color:var(--muted);margin:18px 0 8px}
+.menu-list a.tel-row{background:var(--accent);border-color:var(--accent);color:#fff}
+.menu-list a.tel-row .mi{background:rgba(255,255,255,.18)}
+.menu-list a.tel-row .mi svg{stroke:#fff}
+.menu-list a.tel-row small{color:#DCE8EE}
+/* back bar on menu screens */
+.backbar{display:flex;gap:8px;margin:-4px 0 12px}
+.backbar button{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-size:17px;font-weight:700}
+.backbar button.alt{flex:none;padding:0 16px;border-color:var(--line);color:var(--ink)}
+/* search-first screen */
+.search-hero{margin:2px 0 4px}
+.search-hero h2{font-size:24px;margin:0 0 4px}
+.search-hero p{font-size:16px;color:var(--muted);margin:0 0 10px}
+.search.big input{height:64px;font-size:22px}
+.search.big button{width:76px;font-size:18px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ex-chips button{min-height:46px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:4px 16px;font-size:17px;font-weight:700;color:var(--accent)}
+footer{padding:4px 16px 20px;font-size:13px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <h1><small>ふるるんアプリ｜海陽町</small>ごみ分別・収集日</h1>
+      <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuWrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>メニュー</button>
+    </div>
+    <div class="sample-bar" role="note"><b>試作版・サンプルデータ</b>　品目・収集曜日・ごみステーションの位置は説明用の仮データです。正式な内容は住民環境課の資料で確認します。</div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="v-home" aria-labelledby="h-home">
+      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <h2 id="h-home">今日・明日のごみ</h2>
+
+      <div class="today" id="todayCards"></div>
+      <button type="button" class="home-spot" id="homeSpot" data-go="spot"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="tx" id="homeSpotTx">ごみ出し場所を地図でえらぶ<small>えらんだ場所から地区を決めます</small></span><span class="go" aria-hidden="true">›</span></button>
+
+      <div class="quick" style="margin-top:16px">
+        <button type="button" data-go="cal">収集カレンダー<span>月ごとの収集日</span></button>
+        <button type="button" data-go="place">持ち込み・相談<span>回収場所と電話</span></button>
+      </div>
+
+      <h3>ごみ出しの基本</h3>
+      <div class="box">
+        <ul class="pts">
+          <li>収集日の<b>朝8時まで</b>に出してください。前の日の夜には出さないでください。</li>
+          <li>可燃ごみ・不燃ごみは<b>指定ごみ袋</b>、粗大ごみは<b>指定ごみシール</b>を貼って出します。</li>
+          <li>資源ごみは集積所の<b>コンテナ</b>に種類ごとに入れます。紙類はひもで縛ります。</li>
+          <li>一度にたくさん出るときは、海部美化センターへ自分で持ち込めます。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- DICTIONARY -->
+    <section id="v-dict" hidden aria-labelledby="h-dict">
+      <div class="search-hero">
+        <h2 id="h-dict">このごみ、何ごみ？</h2>
+        <p>品名を入れると、分け方と出し方が分かります。</p>
+      </div>
+      <form class="search big" id="dictSearch" role="search">
+          <label for="q2" class="visually-hidden">品名で調べる</label>
+          <input id="q2" type="search" placeholder="例：スプレー、電池、布団" autocomplete="off" enterkeyhint="search">
+          <button type="submit">検索</button>
+        </form>
+      <p class="note-s" style="margin:4px 0 0">ひらがな・カタカナどちらでも探せます。</p>
+      <div id="dictIndex">
+        <div class="ex-chips" role="group" aria-label="品名の例">
+          <button type="button" data-q="スプレー缶">スプレー缶</button><button type="button" data-q="乾電池">乾電池</button><button type="button" data-q="ペットボトル">ペットボトル</button><button type="button" data-q="布団">布団</button><button type="button" data-q="蛍光灯">蛍光灯</button><button type="button" data-q="食用油">食用油</button>
+        </div>
+        <h3>品名が分からないときは</h3>
+        <div class="seg" role="group" aria-label="さがし方" style="margin-top:0">
+          <button type="button" id="segKana" aria-pressed="true">50音</button>
+          <button type="button" id="segLife" aria-pressed="false">種類</button>
+        </div>
+        <div id="kanaPanel" class="kana-grid"></div>
+        <div id="lifePanel" class="life-grid" hidden></div>
+        <h3>区分から見る</h3>
+        <div class="cat-legend" id="catLegend"></div>
+        <p class="note-s" style="margin-top:12px">収録：<span id="itemCount"></span>品目（サンプル）。実際の運用では500〜1,000品目程度を想定しています。</p>
+      </div>
+      <div id="dictResults" hidden>
+        <div class="results-head">
+          <button type="button" class="back" id="backIndex">‹ 戻る</button>
+          <h2 id="resTitle" tabindex="-1"></h2>
+        </div>
+        <ul class="list" id="resList"></ul>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="v-cal" hidden aria-labelledby="h-cal">
+      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <h2 id="h-cal">収集カレンダー</h2>
+      <p class="note-s">お住まいの地区をえらんでください。</p>
+      <div class="area-grid" id="areaGrid" role="group" aria-label="地区"></div>
+      <div class="month-nav">
+        <button type="button" id="prevM" aria-label="前の月">‹</button>
+        <h3 id="monthTitle" aria-live="polite"></h3>
+        <button type="button" id="nextM" aria-label="次の月">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend" id="legend"></div>
+      <div class="box" id="dayDetail" aria-live="polite"></div>
+      <h3>この地区の収集のきまり</h3>
+      <ul class="rules" id="rules"></ul>
+      <p class="note-s" style="margin-top:8px"><span class="ok-tag">公開資料で確認</span> は町の公開資料で確認できた曜日、<span class="sm-tag">サンプル</span> は説明用の仮の曜日です。年末年始（12/30〜1/3）は収集なしとして仮に表示しています。</p>
+    </section>
+
+    <!-- SPOT PICKER（ホームの地区選択から開く） -->
+    <section id="v-spot" hidden aria-labelledby="h-spot">
+      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <h2 id="h-spot" tabindex="-1">ごみ出し場所をえらぶ</h2>
+      <p class="note-s" style="margin-bottom:10px">地図を押すか、赤いピンを動かして、いつもごみを出す場所に合わせてください。集落の名前からも探せます。</p>
+      <div class="map-box" id="spotMapBox">
+        <div class="map" id="spotMap" role="application" aria-label="ごみ出し場所をえらぶ地図"></div>
+        <div class="map-loading" id="spotMapLoading">地図を読みこんでいます…</div>
+        <span class="map-sample">ステーションはサンプル</span>
+      </div>
+      <div class="map-off" id="spotMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">電波が届かないか、地図を読みこめませんでした。下の集落の名前からえらんでください。</span></div>
+      <div class="map-legend" id="spotLegend"><span><i class="lg-me"></i>わたしのごみ出し場所</span><span><i class="lg-st"></i>ごみステーション（サンプル）</span></div>
+
+      <div class="spot-card" id="spotCard" aria-live="polite"></div>
+
+      <h3>集落の名前から探す</h3>
+      <form class="search" id="vilSearch" role="search">
+        <label for="qv" class="visually-hidden">大字・集落の名前</label>
+        <input id="qv" type="search" placeholder="例：浅川、ししくい、神野" autocomplete="off" enterkeyhint="search">
+        <button type="submit">探す</button>
+      </form>
+      <div id="vilList"></div>
+      <p class="note-s" style="margin-top:14px"><span class="sm-tag">サンプル</span> 集落のごみステーションの位置は、町がまだ公開していないため仮に置いています。地区は、えらんだ場所にいちばん近い大字から判定しています（宍喰2地区が小谷・船津・久尾であることは町の資料どおり、その他の大字の地区割りは仮）。えらんだ場所はこの端末の中だけに保存され、町には送られません。</p>
+    </section>
+
+    <!-- PLACES -->
+    <section id="v-place" hidden aria-labelledby="h-place">
+      <div class="backbar"><button type="button" data-tab="dict">‹ 品目の検索にもどる</button><button type="button" class="alt" data-menu="1">メニュー</button></div>
+      <h2 id="h-place">持ち込み・相談</h2>
+      <div class="call-card">
+        <p>分け方が分からないときは</p>
+        <p style="font-size:20px;font-weight:700">海陽町役場 住民環境課</p>
+        <p class="tel">0884-73-4152</p>
+        <a class="btn" href="tel:0884734152">電話をかける</a>
+      </div>
+
+      <h3>持ち込み・回収場所の地図</h3>
+      <div class="map-box small" id="facMapBox">
+        <div class="map" id="facMap" role="application" aria-label="回収場所の地図"></div>
+        <div class="map-loading" id="facMapLoading">地図を読みこんでいます…</div>
+      </div>
+      <div class="map-off" id="facMapOff" hidden><b>いまは地図を表示できません</b><span class="note-s">電波が届かないか、地図を読みこめませんでした。下の一覧で住所と電話番号をご確認ください。</span></div>
+      <div class="map-legend"><span><i class="lg-fac"></i>役場の庁舎・回収拠点</span><span><i class="lg-ctr"></i>海部美化センター（持ち込み）</span><span id="facLegendMe" hidden><i class="lg-me"></i>わたしのごみ出し場所</span></div>
+
+      <h3>役場で回収しているもの</h3>
+      <div class="box">
+        <ul class="pts">
+          <li><b>小型家電</b>（家庭用の電化製品）：3つの庁舎で回収<br><span class="note-s">令和8年度（2026年度）から始まりました。</span></li>
+          <li><b>電池・蛍光灯・電球</b>：3つの庁舎と、浅川漁村センター・川上出張所</li>
+          <li><b>食用油・水銀体温計</b>：3つの庁舎</li>
+        </ul>
+      </div>
+      <div id="facList"></div>
+      <p class="note-s"><span class="ok-real">住所確認済み</span> は、地図と町の資料で住所を確かめた場所です（2026年12月20日時点）。受付時間はまだ確認できていないため <span class="ph">要確認</span> としています。</p>
+
+      <h3>町では集めないもの</h3>
+      <div class="place" style="border-left:8px solid var(--c-fuka)">
+        <h3>家電リサイクル品</h3>
+        <p style="font-size:17px">エアコン、テレビ、冷蔵庫・冷凍庫、洗濯機・衣類乾燥機、パソコン・モニター</p>
+        <p class="note-s">買ったお店か、買い替えるお店に引き取りを頼んでください（収集運搬料金とリサイクル料金がかかります）。</p>
+      </div>
+      <div class="place" style="border-left:8px solid var(--c-fuka)">
+        <h3>美化センターに持ち込めないもの</h3>
+        <p style="font-size:17px">タイヤ、自動車用バッテリー、消火器、農業用ビニール、建築廃材、薬品類、灯油・ガソリンなど燃えやすいもの、自動車・バイク、太陽熱温水器 など</p>
+        <p class="note-s">出し方は住民環境課（0884-73-4152）にご相談ください。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>この画面は「ふるるんアプリ」ごみ分別機能の試作です。区分と注意点は2026年度の海陽町ゴミ収集カレンダー（分別ガイド）をもとにしていますが、品目の一部と収集曜日・回収拠点の受付時間はサンプルです。</footer>
+
+  <div class="menu-wrap" id="menuWrap" hidden>
+    <div class="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" id="menuPanel">
+      <div class="menu-head"><h2 id="menuTitle">メニュー</h2><button type="button" class="menu-close" id="menuClose">閉じる ×</button></div>
+      <div class="menu-body">
+        <p class="menu-area" id="menuArea"></p>
+        <ul class="menu-list">
+          <li><button type="button" data-mtab="dict"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></span><span class="mt">品目をさがす<small>分別辞典・50音・種類から</small></span><span class="go" aria-hidden="true">›</span></button></li>
+        </ul>
+        <p class="menu-group">収集日</p>
+        <ul class="menu-list">
+          <li><button type="button" data-mtab="home"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><span class="mt">今日・明日のごみ<small>わたしの地区の収集</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="cal"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="mt">収集カレンダー<small>月ごとの収集日</small></span><span class="go" aria-hidden="true">›</span></button></li>
+        </ul>
+        <p class="menu-group">地図</p>
+        <ul class="menu-list">
+          <li><button type="button" data-mtab="spot"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="mt">ごみ出し場所<small>地図でえらぶと地区が決まります</small></span><span class="go" aria-hidden="true">›</span></button></li>
+          <li><button type="button" data-mtab="place"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="mt">持ち込み・相談<small>回収場所の地図と電話番号</small></span><span class="go" aria-hidden="true">›</span></button></li>
+        </ul>
+        <p class="menu-group">わからないとき</p>
+        <ul class="menu-list">
+          <li><a class="tel-row" href="tel:0884734152"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></span><span class="mt">住民環境課に電話<small>0884-73-4152</small></span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- 区分マスタ ---------- */
+var CATS = {
+  kanen:  {name:"可燃ごみ", short:"可燃", how:"指定ごみ袋に入れて集積所へ", collect:true},
+  funen:  {name:"不燃ごみ", short:"不燃", how:"指定ごみ袋に入れて集積所へ", collect:true},
+  sodai:  {name:"粗大ごみ", short:"粗大", how:"指定ごみシールを貼って集積所へ", collect:true},
+  kiken:  {name:"危険ごみ", short:"危険", how:"中身を使い切り、穴を開けてから集積所へ", collect:true},
+  shigen: {name:"資源ごみ", short:"資源", how:"集積所の指定コンテナへ種類ごとに", collect:true},
+  kyoten: {name:"拠点回収", short:"拠点", how:"役場各庁舎などの回収場所へ持ち込み", collect:false},
+  fuka:   {name:"町では収集しません", short:"収集不可", how:"お店や専門業者に依頼／住民環境課へ相談", collect:false}
+};
+var SUBS = {1:"電池・蛍光灯類",2:"空き缶",3:"ガラスびん",4:"紙製容器包装",5:"紙パック",6:"段ボール",7:"プラ製容器包装",8:"PETボトル",9:"白色トレイ"};
+var LIFE = {
+  kitchen:{name:"台所・食品", sub:"生ごみ・容器"},
+  paper:{name:"紙・布", sub:"新聞・衣類・布団"},
+  plastic:{name:"プラスチック", sub:"袋・容器・発泡"},
+  glass:{name:"びん・缶・陶器", sub:"ガラス・金属"},
+  elec:{name:"家電・電池", sub:"電化製品・電球"},
+  big:{name:"家具・大きいもの", sub:"タンス・自転車"},
+  daily:{name:"日用品・その他", sub:"傘・おもちゃ"},
+  danger:{name:"危険なもの", sub:"スプレー・薬品"}
+};
+var SAMPLE_NOTE = "サンプル";
+
+/* ---------- 品目（サンプルデータ） ----------
+   [品名, よみ, 区分, 資源細目, 生活カテゴリ, 注意点(|区切り), 別名(,区切り)] */
+var RAW = [
+ ["生ごみ","なまごみ","kanen",0,"kitchen","水をよく切ってから袋へ","残飯,ざんぱん,食べ残し,野菜くず"],
+ ["レトルト食品の袋（銀色）","れとるとしょくひんのふくろ","kanen",0,"kitchen","中身を出し、水を切ってから","レトルトパック,アルミパウチ"],
+ ["卵のから","たまごのから","kanen",0,"kitchen","水を切ってから",""],
+ ["カップめんの容器","かっぷめんのようき","kanen",0,"kitchen","中を軽くすすぐ|白色トレイの資源回収には出せません","カップ麺,カップラーメン"],
+ ["納豆の容器","なっとうのようき","kanen",0,"kitchen","",""],
+ ["色つきトレイ","いろつきとれい","kanen",0,"kitchen","色や柄のあるトレイは可燃ごみ|白色の食品トレイは資源ごみへ","トレー,肉のトレイ,刺身のトレイ"],
+ ["白色トレイ（食品用）","はくしょくとれい","shigen",9,"kitchen","発泡スチロール製で白色・食品用のものだけ|洗って乾かしてから","白いトレイ,トレー,しろいとれい"],
+ ["マヨネーズの容器","まよねーずのようき","kanen",0,"kitchen","",""],
+ ["食用油（使い終わった油）","しょくようあぶら","kyoten",0,"kitchen","役場各庁舎の回収場所へ|持ち込み方法は住民環境課で確認（サンプル）","てんぷら油,天ぷら油,油"],
+ ["ペットボトル","ぺっとぼとる","shigen",8,"kitchen","キャップとラベルを外す|中を水で洗う|汚れが落ちないものは可燃ごみ","PET,PETボトル,飲料ボトル"],
+ ["ペットボトルのキャップ","ぺっとぼとるのきゃっぷ","kanen",0,"plastic","硬いプラスチックは可燃ごみ（合成製品）","ふた,キャップ"],
+ ["汚れが落ちないペットボトル","よごれがおちないぺっとぼとる","kanen",0,"plastic","資源の対象外になったPETボトルは可燃ごみ",""],
+ ["飲み物の空き缶","のみもののあきかん","shigen",2,"glass","スチール缶とアルミ缶は分けて入れる|中を空にして水で洗う","ジュースの缶,ビールの缶,アルミ缶,スチール缶,かん"],
+ ["缶詰の缶","かんづめのかん","shigen",2,"glass","中を空にして水で洗う","缶詰,かんづめ"],
+ ["資源にならない缶（汚れ・油）","しげんにならないかん","funen",0,"glass","資源の対象外の缶は不燃ごみ","ペンキの缶,汚れた缶"],
+ ["ジュース・お酒のびん","じゅーすおさけのびん","shigen",3,"glass","無色・茶色・その他の色に分ける|栓とラベルを外し、水で洗う","一升びん,ビールびん,びん,瓶"],
+ ["調味料のびん","ちょうみりょうのびん","shigen",3,"glass","無色・茶色・その他の色に分ける|ふたを外し、水で洗う","ジャムのびん,ドレッシング"],
+ ["割れたガラス","われたがらす","funen",0,"glass","割れたガラスは資源のびんには出せません","ガラス片"],
+ ["耐熱ガラス（グラタン皿など）","たいねつがらす","funen",0,"glass","耐熱ガラスは資源のびんには出せません","耐熱皿,グラタン皿,ガラス鍋"],
+ ["板ガラス","いたがらす","funen",0,"glass","",""],
+ ["ガラスのコップ","がらすのこっぷ","funen",0,"glass","","コップ,グラス"],
+ ["茶わん・皿（陶器）","ちゃわん","funen",0,"glass","","茶碗,皿,さら,湯のみ,どんぶり"],
+ ["植木鉢（陶器）","うえきばち","funen",0,"glass","","鉢"],
+ ["やかん","やかん","funen",0,"glass","金属製品は不燃ごみ",""],
+ ["なべ・フライパン","なべ","funen",0,"glass","金属製品は不燃ごみ","鍋,フライパン"],
+ ["牛乳パック","ぎゅうにゅうぱっく","shigen",5,"paper","中を洗って開き、乾かす|ひもで縛って出す","紙パック,ジュースのパック"],
+ ["段ボール","だんぼーる","shigen",6,"paper","たたんでひもで縛る","ダンボール"],
+ ["お菓子の箱","おかしのはこ","shigen",4,"paper","紙製容器包装|たたんでひもで縛る","紙箱"],
+ ["ティッシュの箱","てぃっしゅのはこ","shigen",4,"paper","取り出し口のビニールは外す|たたんでひもで縛る",""],
+ ["新聞","しんぶん","kanen",0,"paper","海陽町では紙類は可燃ごみ（分別ガイドによる）","新聞紙"],
+ ["雑誌","ざっし","kanen",0,"paper","海陽町では紙類は可燃ごみ（分別ガイドによる）","本"],
+ ["チラシ","ちらし","kanen",0,"paper","海陽町では紙類は可燃ごみ（分別ガイドによる）","広告"],
+ ["衣類","いるい","kanen",0,"paper","布類は可燃ごみ","服,洋服,古着,ふく"],
+ ["布団","ふとん","kanen",0,"paper","布類は可燃ごみ","ふとん,座布団,毛布"],
+ ["じゅうたん・カーペット","じゅうたん","kanen",0,"paper","1メートル角に切って出す","絨毯,カーペット,ラグ,マット"],
+ ["靴","くつ","kanen",0,"paper","","くつ,運動靴,長靴,サンダル"],
+ ["革のかばん","かわのかばん","kanen",0,"paper","革製品は可燃ごみ","鞄,バッグ,ハンドバッグ"],
+ ["ビニール袋・レジ袋","びにーるぶくろ","kanen",0,"plastic","合成品類は可燃ごみ","買い物袋,ポリ袋,ラップ"],
+ ["レジャーシート","れじゃーしーと","kanen",0,"plastic","2平方メートル以内に切って出す","ブルーシート"],
+ ["発泡スチロール（梱包材・魚箱）","はっぽうすちろーる","kanen",0,"plastic","白色の食品トレイ以外は可燃ごみ","魚箱,保冷箱,緩衝材"],
+ ["ポリタンク","ぽりたんく","kanen",0,"plastic","中身を空にする","灯油タンク"],
+ ["ホース","ほーす","kanen",0,"plastic","50センチ未満に切って出す","散水ホース"],
+ ["CD・DVD","しーでぃー","kanen",0,"plastic","","CD,DVD,ディスク,でぃーぶいでぃー"],
+ ["プラスチックのバケツ","ばけつ","kanen",0,"plastic","硬いプラスチックは可燃ごみ（合成製品）","バケツ"],
+ ["洗剤の容器","せんざいのようき","shigen",7,"plastic","プラ製容器包装は洗剤の容器だけを回収|栓を外して中を洗う","洗剤ボトル,柔軟剤"],
+ ["板きれ・棒きれ（小さいもの）","いたきれ","kanen",0,"daily","50×50×5センチ以内のもの|それより大きいものは粗大ごみ","木くず,木材,木切れ,棒"],
+ ["畳","たたみ","kanen",0,"big","6等分に切って出す","たたみ"],
+ ["プラスチックのおもちゃ","おもちゃ","kanen",0,"daily","電池は外して資源ごみ（電池・蛍光灯類）へ","玩具"],
+ ["傘","かさ","funen",0,"daily","","かさ,日傘"],
+ ["釣りざお","つりざお","funen",0,"daily","","釣り竿,つりざお"],
+ ["使い捨てカイロ","つかいすてかいろ","funen",0,"daily","","カイロ,ホッカイロ"],
+ ["三輪車","さんりんしゃ","funen",0,"big","金属製品は不燃ごみ",""],
+ ["プリンター","ぷりんたー","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","印刷機"],
+ ["ラジオ","らじお","funen",0,"elec","電池は外す|役場各庁舎の小型家電回収にも出せます",""],
+ ["電気ストーブ","でんきすとーぶ","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","ヒーター"],
+ ["トースター","とーすたー","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","オーブントースター"],
+ ["炊飯器（電気）","すいはんき","funen",0,"elec","役場各庁舎の小型家電回収にも出せます","炊飯ジャー"],
+ ["小型家電（家庭用電化製品）","こがたかでん","kyoten",0,"elec","令和8年度から役場各庁舎で回収|対象品目の詳細は住民環境課で確認（サンプル）","家電,小型家電"],
+ ["掃除機","そうじき","sodai",0,"elec","モーター付きの家電は粗大ごみ","クリーナー"],
+ ["扇風機","せんぷうき","sodai",0,"elec","モーター付きの家電は粗大ごみ",""],
+ ["電子レンジ","でんしれんじ","sodai",0,"elec","","レンジ"],
+ ["石油ファンヒーター","せきゆふぁんひーたー","sodai",0,"elec","灯油を抜いてから","ファンヒーター"],
+ ["ガスコンロ","がすこんろ","sodai",0,"elec","ガス器具は粗大ごみ","コンロ,ガステーブル"],
+ ["ガス炊飯器","がすすいはんき","sodai",0,"elec","ガス器具は粗大ごみ",""],
+ ["石油ストーブ","せきゆすとーぶ","sodai",0,"elec","灯油を抜いてから","ストーブ"],
+ ["スチール机・いす","すちーるつくえ","sodai",0,"big","","机,つくえ,いす,椅子,事務机"],
+ ["自転車","じてんしゃ","sodai",0,"big","","じてんしゃ,チャリ"],
+ ["乳母車・ベビーカー","うばぐるま","sodai",0,"big","","ベビーカー"],
+ ["タンス","たんす","sodai",0,"big","家具類は粗大ごみ","箪笥,整理だんす"],
+ ["ベッド","べっど","sodai",0,"big","",""],
+ ["ソファ・応接セット","そふぁ","sodai",0,"big","","ソファー,応接セット,おうせつせっと"],
+ ["物干しざお","ものほしざお","sodai",0,"big","長さ180センチ以内","物干し竿"],
+ ["トタン板","とたんいた","sodai",0,"big","180×90センチ以内",""],
+ ["木ぎれ（大きいもの）","きぎれ","sodai",0,"big","太さ10センチ・長さ180センチ以内|小さいもの（50×50×5センチ以内）は可燃ごみ","木材,丸太,枝"],
+ ["スプレー缶","すぷれーかん","kiken",0,"danger","火の気のない風通しのよい場所で中身を使い切る|ガス抜き器具などで必ず穴を開ける","スプレー,殺虫剤,ヘアスプレー"],
+ ["カセットボンベ","かせっとぼんべ","kiken",0,"danger","中身を使い切り、必ず穴を開ける","ガスボンベ,カセットガス"],
+ ["ライター","らいたー","kiken",0,"danger","中のガスを使い切ってから",""],
+ ["乾電池","かんでんち","shigen",1,"elec","資源ごみ（電池・蛍光灯類）へ|役場各庁舎などの拠点回収にも出せます","電池,単3,単4"],
+ ["ボタン電池","ぼたんでんち","shigen",1,"elec","電極にテープを貼って絶縁する|役場各庁舎などの拠点回収にも出せます","コイン電池"],
+ ["リチウムイオン電池","りちうむいおんでんち","shigen",1,"elec","袋に入れて出す|役場各庁舎などの拠点回収にも出せます","充電池"],
+ ["モバイルバッテリー","もばいるばってりー","shigen",1,"elec","袋に入れて出す|役場各庁舎などの拠点回収にも出せます","充電器,バッテリー"],
+ ["蛍光灯","けいこうとう","shigen",1,"elec","割らずに出す|役場各庁舎などの拠点回収にも出せます","蛍光管"],
+ ["電球・LED電球","でんきゅう","shigen",1,"elec","役場各庁舎などの拠点回収にも出せます","LED,電球"],
+ ["水銀体温計","すいぎんたいおんけい","kyoten",0,"danger","役場各庁舎の回収場所へ","体温計"],
+ ["エアコン","えあこん","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","クーラー"],
+ ["テレビ","てれび","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","TV"],
+ ["冷蔵庫・冷凍庫","れいぞうこ","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","冷凍庫"],
+ ["洗濯機・衣類乾燥機","せんたくき","fuka",0,"elec","家電リサイクル品|買ったお店か買い替えるお店に引き取りを依頼（料金がかかります）","乾燥機"],
+ ["パソコン・モニター","ぱそこん","fuka",0,"elec","町では収集しません|買ったお店か買い替えるお店に引き取りを依頼","PC,ディスプレイ"],
+ ["タイヤ","たいや","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください",""],
+ ["自動車用バッテリー","じどうしゃようばってりー","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","車のバッテリー"],
+ ["消火器","しょうかき","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください",""],
+ ["農業用ビニール","のうぎょうようびにーる","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","マルチ,ハウスビニール"],
+ ["灯油・ガソリン","とうゆ","fuka",0,"danger","燃えやすいものは持ち込めません|住民環境課へご相談ください","ガソリン,オイル"],
+ ["薬品類","やくひんるい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","農薬,薬品"],
+ ["建築廃材","けんちくはいざい","fuka",0,"danger","美化センターに持ち込めません|住民環境課へご相談ください","瓦,ブロック,コンクリート"]
+];
+var ITEMS = RAW.map(function(r,i){return {id:i,name:r[0],kana:r[1],cat:r[2],sub:r[3],life:r[4],notes:r[5]?r[5].split("|"):[],syn:r[6]?r[6].split(","):[]};});
+
+/* ---------- 地区と収集ルール（サンプル） ----------
+   rule: {w:[曜日0-6]} 毎週 / {w:[曜日], n:[第n]} 第n曜日 */
+var AREAS = [
+ {id:"kawakami", name:"川上", sub:"川上地区", rules:[
+   {cat:"kanen", w:[2,5]}, {cat:"funen", w:[3], n:[2], with:"sodai"}, {cat:"shigen", w:[3], n:[1,3]}, {cat:"kiken", w:[3], n:[4]}]},
+ {id:"kawahigashi", name:"川東・浅川", sub:"川東・浅川地区", rules:[
+   {cat:"kanen", w:[1,4]}, {cat:"funen", w:[2], n:[1], with:"sodai"}, {cat:"shigen", w:[2], n:[2,4]}, {cat:"kiken", w:[2], n:[3]}]},
+ {id:"kaifu", name:"海部・宍喰1", sub:"海部・宍喰（1）地区", rules:[
+   {cat:"kanen", w:[1,3,5], ok:true}, {cat:"funen", w:[4], with:"sodai", ok:true, noHoliday:true}, {cat:"shigen", w:[2], n:[1,3]}, {cat:"kiken", w:[2], n:[2]}]},
+ {id:"shishikui2", name:"宍喰2", sub:"小谷・船津・久尾", rules:[
+   {cat:"kanen", w:[2,6]}, {cat:"funen", w:[4], n:[3], with:"sodai"}, {cat:"shigen", w:[1], n:[2,4]}, {cat:"kiken", w:[4], n:[1]}]}
+];
+var HOLIDAYS = ["2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22"];
+var DOW = ["日","月","火","水","木","金","土"];
+
+/* ---------- 状態 ---------- */
+var state = {area: load("area") || "", tab:"home", mode:"kana", ym:null, sel:null, lastFocus:null};
+function load(k){try{return localStorage.getItem("furuurun-gomi-"+k);}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem("furuurun-gomi-"+k,v);}catch(e){}}
+var $ = function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+
+/* ---------- 日付ユーティリティ ---------- */
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function isHoliday(d){return HOLIDAYS.indexOf(ymd(d))>=0;}
+function isYearEnd(d){var m=d.getMonth()+1,x=d.getDate();return (m===12&&x>=30)||(m===1&&x<=3);}
+function jpDate(d){return (d.getMonth()+1)+"月"+d.getDate()+"日（"+DOW[d.getDay()]+"）";}
+function areaById(id){for(var i=0;i<AREAS.length;i++){if(AREAS[i].id===id)return AREAS[i];}return null;}
+function catsOn(area,d){
+  if(!area||isYearEnd(d))return [];
+  var out=[], nth=Math.ceil(d.getDate()/7);
+  area.rules.forEach(function(r){
+    if(r.w.indexOf(d.getDay())<0)return;
+    if(r.n&&r.n.indexOf(nth)<0)return;
+    if(r.noHoliday&&isHoliday(d))return;
+    out.push(r.cat); if(r.with)out.push(r.with);
+  });
+  return out;
+}
+function nextDate(area,cat,from){
+  var d=new Date(from.getFullYear(),from.getMonth(),from.getDate());
+  for(var i=0;i<70;i++){ if(catsOn(area,d).indexOf(cat)>=0)return d; d.setDate(d.getDate()+1);}
+  return null;
+}
+function ruleText(r){
+  var days=r.w.map(function(w){return DOW[w];}).join("・");
+  return r.n ? "第"+r.n.join("・")+" "+days+"曜日" : "毎週 "+days+"曜日"+(r.noHoliday?"（祝日を除く）":"");
+}
+
+/* ---------- 検索 ---------- */
+function norm(s){
+  s=(s||"").normalize("NFKC").toLowerCase().replace(/[\s・（）()、。,.\-]/g,"");
+  return s.replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});
+}
+ITEMS.forEach(function(it){it._h=[it.name,it.kana].concat(it.syn).map(norm);});
+function search(q){
+  var n=norm(q); if(!n)return [];
+  var scored=[];
+  ITEMS.forEach(function(it){
+    var best=-1;
+    it._h.forEach(function(h,i){var p=h.indexOf(n); if(p<0)return; var s=(p===0?10:5)+(i<2?3:0)-h.length*0.01; if(s>best)best=s;});
+    if(best>=0)scored.push([best,it]);
+  });
+  scored.sort(function(a,b){return b[0]-a[0];});
+  return scored.map(function(x){return x[1];});
+}
+var ROWS=[["あ","あいうえおぁぃぅぇぉ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをん"]];
+function rowOf(it){var c=norm(it.kana).charAt(0);for(var i=0;i<ROWS.length;i++){if(ROWS[i][1].indexOf(c)>=0)return ROWS[i][0];}return "他";}
+function byKana(a,b){return norm(a.kana)<norm(b.kana)?-1:1;}
+
+/* ---------- 描画：共通 ---------- */
+function tagLabel(it){return it.cat==="shigen" ? "資源<br>"+SUBS[it.sub] : CATS[it.cat].short;}
+function renderList(items,title,emptyQuery,keepFocus){
+  $("dictIndex").hidden=true; $("dictResults").hidden=false;
+  $("resTitle").textContent=title;
+  var ul=$("resList");
+  if(!items.length){
+    ul.innerHTML='<li class="empty"><p style="font-size:19px;font-weight:700">「'+esc(emptyQuery||"")+'」は見つかりませんでした。</p><p>別の呼び方や、ひらがなで試してください。分からないときは住民環境課にお電話ください。</p><a class="btn btn-primary" href="tel:0884734152">住民環境課に電話（0884-73-4152）</a></li>';
+  } else {
+    ul.innerHTML=items.map(function(it){
+      return '<li><button type="button" class="item bd-'+it.cat+'" data-item="'+it.id+'"><span class="nm">'+esc(it.name)+'<small>'+esc(it.kana)+'</small></span><span class="tag bg-'+it.cat+'">'+tagLabel(it)+'</span></button></li>';
+    }).join("");
+  }
+  if(!keepFocus){$("resTitle").focus({preventScroll:true});window.scrollTo(0,0);}
+}
+
+function showTab(tab){
+  state.tab=tab;
+  ["home","dict","cal","place","spot"].forEach(function(t){$("v-"+t).hidden=(t!==tab);});
+  document.querySelectorAll(".menu-list [data-mtab]").forEach(function(b){
+    if(b.dataset.mtab===tab)b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+
+  if(tab==="cal")renderCal();
+  if(tab==="home")renderHome();
+  window.scrollTo(0,0);
+  if(tab==="spot")openSpot();
+  if(tab==="place")openPlaces();
+}
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  var area=areaById(state.area), box=$("todayCards");
+  if(!area){
+    box.innerHTML='<div class="day-card is-today"><p style="font-size:20px;font-weight:700;margin-bottom:6px">ごみを出す場所をえらんでください</p><p class="note-s">地図で場所をえらぶと地区が決まり、今日と明日のごみがここに出ます。</p><button type="button" class="btn btn-primary" data-go="spot">地図でごみ出し場所をえらぶ</button><p class="note-s" style="margin:12px 0 6px">地区が分かっている方は、ここからもえらべます。</p><div class="area-grid" style="margin:0">'+areaButtons()+'</div></div>';
+    renderHomeSpot();
+    return;
+  }
+  var t=new Date(), tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);
+  box.innerHTML=dayCard(area,t,"今日",true)+dayCard(area,tm,"明日",false)+
+    '<p class="note-s">'+esc(area.sub)+'の収集日を表示しています（サンプルの曜日を含みます）。</p>';
+  renderHomeSpot();
+}
+function dayCard(area,d,label,isToday){
+  var cs=catsOn(area,d);
+  var chips = cs.length ? cs.map(function(c){return '<span class="chip bg-'+c+'">'+CATS[c].name+'</span>';}).join("")
+    : '<span class="chip none">'+(isYearEnd(d)?"年末年始のため収集はありません":"収集はありません")+'</span>';
+  return '<div class="day-card'+(isToday?' is-today':'')+'"><div class="when"><b>'+label+'</b>'+jpDate(d)+'</div><div class="chips">'+chips+'</div>'+
+    (isToday&&cs.length?'<p class="rule">朝8時までに出してください。</p>':'')+'</div>';
+}
+function areaButtons(){
+  return AREAS.map(function(a){return '<button type="button" data-area="'+a.id+'" aria-pressed="'+(state.area===a.id)+'">'+esc(a.name)+'<small>'+esc(a.sub)+'</small></button>';}).join("");
+}
+function setArea(id,keepSpot){
+  state.area=id; save("area",id);
+  /* 地区を手で変えたら、別の地区のごみ出し場所は外す */
+  if(!keepSpot && state.spot && state.spot.area!==id){ state.spot=null; try{localStorage.removeItem("furuurun-gomi-spot");}catch(e){} }
+  renderHome(); if(state.tab==="cal")renderCal();
+}
+
+/* ---------- 辞典 ---------- */
+function renderIndex(){
+  var counts={}; ITEMS.forEach(function(it){var r=rowOf(it);counts[r]=(counts[r]||0)+1;});
+  $("kanaPanel").innerHTML=ROWS.map(function(r){var c=counts[r[0]]||0;return '<button type="button" data-row="'+r[0]+'"'+(c?'':' disabled')+' aria-label="'+r[0]+'行 '+c+'件">'+r[0]+'</button>';}).join("");
+  var lc={}; ITEMS.forEach(function(it){lc[it.life]=(lc[it.life]||0)+1;});
+  $("lifePanel").innerHTML=Object.keys(LIFE).map(function(k){return '<button type="button" data-life="'+k+'">'+LIFE[k].name+'<span>'+LIFE[k].sub+'（'+(lc[k]||0)+'）</span></button>';}).join("");
+  $("catLegend").innerHTML=Object.keys(CATS).map(function(k){return '<button type="button" class="bg-'+k+'" data-cat="'+k+'">'+CATS[k].name+'</button>';}).join("");
+  $("itemCount").textContent=ITEMS.length;
+}
+function setMode(m){
+  state.mode=m;
+  $("segKana").setAttribute("aria-pressed",m==="kana"); $("segLife").setAttribute("aria-pressed",m==="life");
+  $("kanaPanel").hidden=(m!=="kana"); $("lifePanel").hidden=(m!=="life");
+}
+function backToIndex(){$("dictIndex").hidden=false;$("dictResults").hidden=true;window.scrollTo(0,0);}
+
+/* ---------- 詳細シート ---------- */
+function openItem(id,opener){
+  var it=ITEMS[id], c=CATS[it.cat], area=areaById(state.area);
+  state.lastFocus=opener||document.activeElement;
+  var big = it.cat==="shigen" ? "資源ごみ" : c.name;
+  var subLine = it.cat==="shigen" ? '<div class="catname">資源ごみ（'+it.sub+'）</div><div class="big">'+SUBS[it.sub]+'</div>' : '<div class="catname">分別区分</div><div class="big">'+big+'</div>';
+  var html='<div class="sheet-head bg-'+it.cat+'">'+subLine+'<div class="itemname" id="sheetTitle">'+esc(it.name)+'</div><button type="button" class="close" id="closeSheet" aria-label="閉じる">×</button></div><div class="sheet-body">';
+  html+='<div class="box"><h4>出し方</h4><div class="v">'+c.how+'</div></div>';
+  if(it.notes.length) html+='<div class="box"><h4>注意すること</h4><ul class="pts">'+it.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join("")+'</ul></div>';
+  if(c.collect){
+    if(area){
+      var nd=nextDate(area,it.cat,new Date());
+      html+='<div class="box next"><h4>'+esc(area.name)+'地区の次の収集日（サンプル）</h4><div class="v">'+(nd?jpDate(nd):"カレンダーで確認してください")+'</div><p class="note-s" style="margin:4px 0 0">朝8時までに集積所へ</p></div>';
+    } else {
+      html+='<div class="box next"><h4>次の収集日</h4><p style="margin:0 0 6px">地区をえらぶと、次の収集日が出ます。</p><div class="area-grid" style="margin:0">'+areaButtons()+'</div></div>';
+    }
+    html+='<button type="button" class="btn btn-line" data-go="cal">カレンダーを見る</button>';
+  } else {
+    html+='<button type="button" class="btn btn-line" data-go="place">回収場所・相談先を見る</button>';
+  }
+  html+='<a class="btn btn-primary" href="tel:0884734152">住民環境課に電話する</a></div>';
+  $("sheet").innerHTML=html; $("sheetWrap").hidden=false; document.body.style.overflow="hidden";
+  $("closeSheet").focus();
+}
+function closeSheet(){
+  $("sheetWrap").hidden=true; document.body.style.overflow="";
+  if(state.lastFocus&&state.lastFocus.focus)state.lastFocus.focus();
+}
+
+/* ---------- カレンダー ---------- */
+function renderCal(){
+  var area=areaById(state.area)||AREAS[0];
+  if(!state.area){state.area=area.id;save("area",area.id);renderHome();}
+  $("areaGrid").innerHTML=areaButtons();
+  if(!state.ym){var t=new Date();state.ym=[t.getFullYear(),t.getMonth()];}
+  var y=state.ym[0], m=state.ym[1];
+  $("monthTitle").textContent=y+"年 "+(m+1)+"月";
+  var first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), today=ymd(new Date());
+  var h=DOW.map(function(d,i){return '<div class="dow'+(i===0?' sun':i===6?' sat':'')+'">'+d+'</div>';}).join("");
+  for(var i=0;i<42;i++){
+    var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    if(i>=35&&d.getMonth()!==m)break;
+    var inM=d.getMonth()===m, cs=inM?catsOn(area,d):[], k=ymd(d);
+    var cls="d"+(inM?"":" out")+(d.getDay()===0?" sun":d.getDay()===6?" sat":"")+(isHoliday(d)?" hol":"")+(k===today?" today":"")+(k===state.sel?" sel":"");
+    var marks=cs.filter(function(c){return c!=="sodai";}).map(function(c){return '<span class="mk bg-'+c+'">'+(c==="funen"?"不粗":CATS[c].short)+'</span>';}).join("");
+    var lab=jpDate(d)+"："+(cs.length?cs.map(function(c){return CATS[c].name;}).join("、"):"収集なし");
+    h+=inM?'<button type="button" class="'+cls+'" data-day="'+k+'" aria-label="'+lab+'"><span class="n">'+d.getDate()+'</span>'+marks+'</button>'
+          :'<div class="'+cls+'" aria-hidden="true"><span class="n">'+d.getDate()+'</span></div>';
+  }
+  $("cal").innerHTML=h;
+  $("legend").innerHTML=[["kanen","可燃","可燃ごみ"],["funen","不粗","不燃・粗大ごみ"],["shigen","資源","資源ごみ"],["kiken","危険","危険ごみ"]].map(function(x){return '<span><i class="bg-'+x[0]+'">'+x[1]+'</i>'+x[2]+'</span>';}).join("");
+  $("rules").innerHTML=area.rules.map(function(r){
+    var nm=r.with?"不燃・粗大":CATS[r.cat].short;
+    return '<li><span class="chip bg-'+r.cat+'">'+nm+'</span><span>'+ruleText(r)+(r.ok?'<span class="ok-tag">公開資料で確認</span>':'<span class="sm-tag">サンプル</span>')+'</span></li>';
+  }).join("");
+  renderDay(area);
+}
+function renderDay(area){
+  var k=state.sel, box=$("dayDetail");
+  if(!k){box.innerHTML='<p class="note-s" style="margin:0">日付を押すと、その日に出せるごみが表示されます。</p>';return;}
+  var p=k.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]), cs=catsOn(area,d);
+  box.innerHTML='<h4>'+jpDate(d)+(isHoliday(d)?"・祝日":"")+'</h4><div class="chips">'+(cs.length?cs.map(function(c){return '<span class="chip bg-'+c+'">'+CATS[c].name+'</span>';}).join(""):'<span class="chip none">'+(isYearEnd(d)?"年末年始のため収集なし":"収集はありません")+'</span>')+'</div>';
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button,a"); if(!b)return;
+  if(b.dataset.tab){ if(b.dataset.tab==="dict")backToIndex(); showTab(b.dataset.tab); return; }
+  if(b.dataset.area){ setArea(b.dataset.area); if(!$("sheetWrap").hidden){ var id=state.openId; if(id!=null)openItem(id,state.lastFocus);} return; }
+  if(b.dataset.go){ var g=b.dataset.go; if(!$("sheetWrap").hidden)closeSheet(); if(g==="dict"){backToIndex();setMode(b.dataset.mode||"kana");} showTab(g); return; }
+  if(b.dataset.row){ var r=b.dataset.row; renderList(ITEMS.filter(function(it){return rowOf(it)===r;}).sort(byKana), r+"行の品目"); return; }
+  if(b.dataset.life){ var l=b.dataset.life; renderList(ITEMS.filter(function(it){return it.life===l;}).sort(byKana), LIFE[l].name); return; }
+  if(b.dataset.cat){ var c=b.dataset.cat; renderList(ITEMS.filter(function(it){return it.cat===c;}).sort(function(a,z){return (a.sub-z.sub)||byKana(a,z);}), CATS[c].name); return; }
+  if(b.dataset.item!=null&&b.dataset.item!==undefined){ state.openId=+b.dataset.item; openItem(+b.dataset.item,b); return; }
+  if(b.dataset.day){ state.sel=b.dataset.day; renderCal(); return; }
+  if(b.id==="closeSheet"){closeSheet();return;}
+});
+$("sheetWrap").addEventListener("click",function(e){if(e.target===this)closeSheet();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheetWrap").hidden)closeSheet();});
+/* ---------- メニュー ---------- */
+function renderMenuArea(){
+  var area=areaById(state.area), p=state.spot;
+  $("menuArea").innerHTML = area ? 'いまの地区：<b>'+esc(area.name)+'</b>'+(p?'<br>ごみ出し場所：'+esc(p.label):'') : 'まだ地区がえらばれていません。「ごみ出し場所」からえらべます。';
+}
+function openMenu(){
+  state.menuFocus=document.activeElement;
+  renderMenuArea(); $("menuWrap").hidden=false; document.body.style.overflow="hidden";
+  $("menuBtn").setAttribute("aria-expanded","true"); $("menuClose").focus();
+}
+function closeMenu(back){
+  $("menuWrap").hidden=true; document.body.style.overflow="";
+  $("menuBtn").setAttribute("aria-expanded","false");
+  if(back&&state.menuFocus&&state.menuFocus.focus)state.menuFocus.focus();
+}
+$("menuBtn").addEventListener("click",openMenu);
+$("menuClose").addEventListener("click",function(){closeMenu(true);});
+$("menuWrap").addEventListener("click",function(e){if(e.target===this)closeMenu(true);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("menuWrap").hidden)closeMenu(true);});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.mtab){ var t=b.dataset.mtab; closeMenu(false); if(t==="dict"){backToIndex();} showTab(t); return; }
+  if(b.dataset.menu){ openMenu(); return; }
+  if(b.dataset.q){ $("q2").value=b.dataset.q; doSearch(b.dataset.q); return; }
+});
+
+$("segKana").addEventListener("click",function(){setMode("kana");});
+$("segLife").addEventListener("click",function(){setMode("life");});
+$("backIndex").addEventListener("click",backToIndex);
+$("prevM").addEventListener("click",function(){var y=state.ym[0],m=state.ym[1]-1;if(m<0){m=11;y--;}state.ym=[y,m];state.sel=null;renderCal();});
+$("nextM").addEventListener("click",function(){var y=state.ym[0],m=state.ym[1]+1;if(m>11){m=0;y++;}state.ym=[y,m];state.sel=null;renderCal();});
+function doSearch(q){ showTab("dict"); renderList(search(q), "「"+q+"」の検索結果", q); }
+$("dictSearch").addEventListener("submit",function(e){e.preventDefault();var q=$("q2").value.trim();if(q)doSearch(q);});
+var tId; $("q2").addEventListener("input",function(){var q=this.value.trim();clearTimeout(tId);if(!q){backToIndex();return;}tId=setTimeout(function(){renderList(search(q),"「"+q+"」の検索結果",q,true);},350);});
+
+/* ---------- 地図：ごみ出し場所の指定と回収拠点 ---------- */
+/* 大字（集落）と地区の対応。宍喰2（小谷・船津・久尾）は町の資料どおり。その他の大字の地区割りはサンプル。
+   位置は国土地理院・OpenStreetMap の大字の代表点。 */
+var VILLAGES = [
+ ["神野","こうの","kawakami",33.66265,134.31417],["相川","あいかわ","kawakami",33.64489,134.28947],
+ ["若松","わかまつ","kawakami",33.64651,134.31517],["小川","おがわ","kawakami",33.67126,134.31315],
+ ["平井","ひらい","kawakami",33.69312,134.25905],["大井","おおい","kawakami",33.63090,134.31099],
+ ["浅川","あさかわ","kawahigashi",33.62419,134.36334],["大里","おおざと","kawahigashi",33.60507,134.36231],
+ ["四方原","しほうばら","kawahigashi",33.61017,134.35013],["加島","かしま","kawahigashi",33.63372,134.37629],
+ ["五反田","ごたんだ","kawahigashi",33.61692,134.37402],
+ ["奥浦","おくうら","kaifu",33.59463,134.35745],["鞆浦","ともうら","kaifu",33.58989,134.35886],
+ ["高園","たかぞの","kaifu",33.60003,134.34240],["野江","のえ","kaifu",33.60205,134.33423],
+ ["吉野","よしの","kaifu",33.61167,134.32765],["吉田","よしだ","kaifu",33.61328,134.31780],
+ ["富田","とみだ","kaifu",33.62078,134.31702],["芝","しば","kaifu",33.60506,134.32954],
+ ["多良","たら","kaifu",33.60533,134.34390],["中山","なかやま","kaifu",33.60393,134.31578],
+ ["櫛川","くしがわ","kaifu",33.60497,134.29587],["宍喰浦","ししくいうら","kaifu",33.56448,134.30169],
+ ["日比原","ひびはら","kaifu",33.56813,134.28664],["久保","くぼ","kaifu",33.57222,134.29928],
+ ["芥附","けづき","kaifu",33.57304,134.27226],["角坂","つのざか","kaifu",33.57238,134.26227],
+ ["広岡","ひろおか","kaifu",33.57484,134.26829],["尾崎","おさき","kaifu",33.56564,134.27930],
+ ["塩深","しおぶか","kaifu",33.56935,134.25108],
+ ["小谷","おだに","shishikui2",33.59931,134.25096],["船津","ふなつ","shishikui2",33.57708,134.20946],
+ ["久尾","きゅうび","shishikui2",33.62127,134.19630]
+].map(function(v){return {name:v[0],kana:v[1],area:v[2],lat:v[3],lng:v[4]};});
+
+/* 集落のごみステーション（すべてサンプル：位置も名前も仮置き） */
+var STATIONS = [
+ ["浅川 港前ステーション",33.62520,134.36420],["浅川 駅前ステーション",33.62330,134.36180],
+ ["大里 中須ステーション",33.60640,134.35980],["奥浦 新町ステーション",33.59560,134.35520],
+ ["鞆浦 漁港ステーション",33.59050,134.35980],["神野 高尾ステーション",33.66120,134.31230],
+ ["宍喰浦 中町ステーション",33.56620,134.30380],["久保 ステーション",33.57150,134.29850],
+ ["小谷 ステーション",33.59880,134.25180],["相川 ステーション",33.64420,134.29020]
+].map(function(s){return {name:s[0],lat:s[1],lng:s[2]};});
+
+/* 回収拠点・持ち込み先（実在。住所は2026-12-20時点で地図と町の資料で確認） */
+var FACS = [
+ {no:1,name:"海陽町役場 海南庁舎",sub:"住民環境課があります",addr:"徳島県海部郡海陽町大里字上中須128",tel:"0884-73-4152",lat:33.60203,lng:134.35203,
+  items:["小型家電","電池・蛍光灯・電球","食用油","水銀体温計"]},
+ {no:2,name:"海陽町役場 海部庁舎",addr:"徳島県海部郡海陽町奥浦字新町44-44",tel:"",lat:33.59609,lng:134.35293,
+  items:["小型家電","電池・蛍光灯・電球","食用油","水銀体温計"]},
+ {no:3,name:"海陽町役場 宍喰庁舎",addr:"徳島県海部郡海陽町宍喰浦字宍喰364-1",tel:"",lat:33.56596,lng:134.30252,
+  items:["小型家電","電池・蛍光灯・電球","食用油","水銀体温計"]},
+ {no:4,name:"浅川漁村センター",sub:"浅川出張所と同じ建物",addr:"徳島県海部郡海陽町浅川字川ヨリ東26-4",tel:"",lat:33.62525,lng:134.36216,
+  items:["電池・蛍光灯・電球"]},
+ {no:5,name:"海南庁舎 川上出張所",addr:"徳島県海部郡海陽町神野字高尾56-3",tel:"0884-75-2001",lat:33.66180,lng:134.31127,
+  items:["電池・蛍光灯・電球"],memo:"町の資料には「旧川上出張所」（高尾46-1）も別にあります。回収をどちらで受けているかは要確認です。"},
+ {no:6,name:"海部美化センター",sub:"海部郡衛生処理事務組合（牟岐町）",addr:"徳島県海部郡牟岐町大字内妻字白木139-1",tel:"0884-72-2614",lat:33.65725,lng:134.40981,
+  items:["自分で持ち込むごみ","一度にたくさん出るごみ"],center:true}
+];
+
+var AREA_LABEL={kawakami:"川上地区",kawahigashi:"川東・浅川地区",kaifu:"海部・宍喰（1）地区",shishikui2:"宍喰（2）地区"};
+var TOWN_CENTER=[33.615,134.300];
+var LEAFLET_JS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+var LEAFLET_CSS="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+var TILE_URL="https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png";
+var TILE_ATTR='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+
+state.spot=(function(){try{var v=JSON.parse(localStorage.getItem("furuurun-gomi-spot")||"null");return v&&typeof v.lat==="number"?v:null;}catch(e){return null;}})();
+var draft=null; /* 地図上でまだ決めていない地点 */
+
+function distM(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+function fmtDist(m){return m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";}
+function nearestVillage(lat,lng){var best=null,bd=1e12;VILLAGES.forEach(function(v){var d=distM(lat,lng,v.lat,v.lng);if(d<bd){bd=d;best=v;}});return {v:best,d:bd};}
+function nearestStation(lat,lng){var best=null,bd=1e12;STATIONS.forEach(function(s){var d=distM(lat,lng,s.lat,s.lng);if(d<bd){bd=d;best=s;}});return {s:best,d:bd};}
+function describe(lat,lng,label){
+  var nv=nearestVillage(lat,lng), ns=nearestStation(lat,lng);
+  return {lat:lat,lng:lng,village:nv.v.name,area:nv.v.area,far:nv.d>6000,label:label||(ns.d<60?ns.s.name:nv.v.name+" 付近"),station:ns.d<60?ns.s.name:""};
+}
+
+/* ---------- Leaflet を必要なときだけ読む（オフラインなら読まない） ---------- */
+var leafletState="idle", leafletWaiters=[];
+function withLeaflet(cb){
+  if(window.L&&leafletState==="ready"){cb(true);return;}
+  if(navigator.onLine===false){cb(false);return;}
+  leafletWaiters.push(cb);
+  if(leafletState==="loading")return;
+  leafletState="loading";
+  var done=function(ok){leafletState=ok?"ready":"idle";var w=leafletWaiters;leafletWaiters=[];w.forEach(function(f){f(ok);});};
+  var css=document.createElement("link");css.rel="stylesheet";css.href=LEAFLET_CSS;document.head.appendChild(css);
+  var sc=document.createElement("script");sc.src=LEAFLET_JS;sc.async=true;
+  var timer=setTimeout(function(){done(false);},9000);
+  sc.onload=function(){clearTimeout(timer);done(!!window.L);};
+  sc.onerror=function(){clearTimeout(timer);done(false);};
+  document.head.appendChild(sc);
+}
+/* タイルが1枚も読めないときは代わりの表示に切り替える */
+function addTiles(map,onFail){
+  var loaded=0, failed=0;
+  var layer=L.tileLayer(TILE_URL,{attribution:TILE_ATTR,maxZoom:18,minZoom:9});
+  layer.on("tileload",function(){loaded++;});
+  layer.on("tileerror",function(){failed++; if(!loaded&&failed>=4)onFail();});
+  layer.addTo(map);
+  setTimeout(function(){if(!loaded)onFail();},10000);
+}
+function showMapOff(box,off,loading){$(box).hidden=true;$(off).hidden=false;if(loading)$(loading).hidden=true;}
+
+function iconMe(){return L.divIcon({className:"",html:'<div class="pin-me"></div>',iconSize:[34,34],iconAnchor:[17,40]});}
+function iconSt(){return L.divIcon({className:"",html:'<div class="pin-st"></div>',iconSize:[22,22],iconAnchor:[11,11]});}
+function iconFac(f){return L.divIcon({className:"",html:'<div class="pin-fac'+(f.center?' center':'')+'">'+f.no+'</div>',iconSize:[32,32],iconAnchor:[16,16]});}
+
+/* ---------- 場所の指定画面 ---------- */
+var spotMap=null, spotPin=null;
+function openSpot(){
+  draft=null; renderSpotCard(); renderVillages("");
+  $("h-spot").focus({preventScroll:true});
+  withLeaflet(function(ok){
+    if(!ok){showMapOff("spotMapBox","spotMapOff","spotMapLoading");$("spotLegend").hidden=true;return;}
+    $("spotMapBox").hidden=false;$("spotMapOff").hidden=true;$("spotLegend").hidden=false;
+    if(!spotMap){
+      spotMap=L.map("spotMap",{zoomControl:true,attributionControl:true,tap:true});
+      addTiles(spotMap,function(){showMapOff("spotMapBox","spotMapOff","spotMapLoading");$("spotLegend").hidden=true;});
+      spotMap.whenReady(function(){$("spotMapLoading").hidden=true;});
+      STATIONS.forEach(function(s){
+        L.marker([s.lat,s.lng],{icon:iconSt(),title:s.name+"（サンプル）",keyboard:true}).addTo(spotMap)
+         .on("click",function(){setDraft(s.lat,s.lng,s.name);});
+      });
+      spotMap.on("click",function(e){setDraft(e.latlng.lat,e.latlng.lng);});
+    }
+    setTimeout(function(){
+      spotMap.invalidateSize();
+      var p=state.spot;
+      if(p)spotMap.setView([p.lat,p.lng],16); else spotMap.setView(TOWN_CENTER,12);
+      placePin(p?[p.lat,p.lng]:null);
+    },0);
+  });
+}
+function placePin(ll){
+  if(!spotMap)return;
+  if(!ll){if(spotPin){spotMap.removeLayer(spotPin);spotPin=null;}return;}
+  if(!spotPin){
+    spotPin=L.marker(ll,{icon:iconMe(),draggable:true,title:"わたしのごみ出し場所",zIndexOffset:1000}).addTo(spotMap);
+    spotPin.on("dragend",function(){var q=spotPin.getLatLng();setDraft(q.lat,q.lng);});
+  } else spotPin.setLatLng(ll);
+}
+function setDraft(lat,lng,label,zoom){
+  draft=describe(lat,lng,label);
+  placePin([lat,lng]);
+  if(spotMap&&zoom)spotMap.setView([lat,lng],zoom);
+  renderSpotCard();
+}
+function renderSpotCard(){
+  var c=$("spotCard"), cur=state.spot;
+  if(draft){
+    c.innerHTML='<p class="lbl">えらんでいる場所</p><p class="val">'+esc(draft.label)+'</p>'+
+      '<p style="margin:0 0 4px">地区：<span class="area-v">'+AREA_LABEL[draft.area]+'</span></p>'+
+      (draft.far?'<p class="note-s" style="margin:6px 0 0">町の集落から離れた場所です。地区が合っているか確かめてください。</p>':'')+
+      (draft.station?'<p class="note-s" style="margin:6px 0 0"><span class="sm-tag">サンプル</span> 仮置きのごみステーションです。</p>':'')+
+      '<button type="button" class="btn btn-primary" id="spotSave">この場所に決める</button>'+
+      (cur?'<button type="button" class="btn btn-line" id="spotCancel">やめる（いまの場所のまま）</button>':'');
+  } else if(cur){
+    c.innerHTML='<p class="lbl">いまのごみ出し場所</p><p class="val">'+esc(cur.label)+'</p>'+
+      '<p style="margin:0">地区：<span class="area-v">'+AREA_LABEL[cur.area]+'</span></p>'+
+      '<p class="note-s" style="margin:8px 0 0">変えるときは、地図を押すか下の集落からえらびます。</p>';
+  } else {
+    c.innerHTML='<p class="lbl">ごみ出し場所</p><p class="val" style="font-size:19px">まだえらばれていません</p><p class="note-s" style="margin:0">地図を押すと赤いピンが立ちます。四角の印はごみステーション（サンプル）で、押すとその場所をえらべます。</p>';
+  }
+}
+function saveSpot(){
+  if(!draft)return;
+  state.spot={lat:draft.lat,lng:draft.lng,label:draft.label,area:draft.area,village:draft.village};
+  try{localStorage.setItem("furuurun-gomi-spot",JSON.stringify(state.spot));}catch(e){}
+  setArea(draft.area,true);
+  draft=null;
+  showTab("home");
+}
+function renderVillages(q){
+  var n=norm(q), list=VILLAGES.filter(function(v){return !n||norm(v.name).indexOf(n)>=0||norm(v.kana).indexOf(n)>=0;});
+  if(!list.length){$("vilList").innerHTML='<p class="empty" style="margin:0">「'+esc(q)+'」に合う大字が見つかりませんでした。漢字かひらがなで、大字の名前を入れてください。</p>';return;}
+  var html="";
+  ["kawakami","kawahigashi","kaifu","shishikui2"].forEach(function(a){
+    var g=list.filter(function(v){return v.area===a;}); if(!g.length)return;
+    html+='<p class="vil-group">'+AREA_LABEL[a]+(a==="shishikui2"?"":'<span class="sm-tag">地区割りはサンプル</span>')+'</p><div class="vil-list">'+
+      g.map(function(v){return '<button type="button" data-vil="'+esc(v.name)+'">'+esc(v.name)+'</button>';}).join("")+'</div>';
+  });
+  $("vilList").innerHTML=html;
+}
+function pickVillage(name){
+  var v=VILLAGES.filter(function(x){return x.name===name;})[0]; if(!v)return;
+  setDraft(v.lat,v.lng,v.name+" 付近",15);
+  /* 地図がない時はそのまま確認カードへ */
+  $("spotCard").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderHomeSpot(){
+  var p=state.spot, tx=$("homeSpotTx");
+  if(!tx)return;
+  $("homeSpot").hidden=!state.area&&!p; /* 未設定時は大きなカード側に案内がある */
+  tx.innerHTML = p ? 'ごみ出し場所：'+esc(p.label)+'<small>'+AREA_LABEL[p.area]+'・押すと地図で変更できます</small>'
+                   : 'ごみ出し場所を地図でえらぶ<small>えらんだ場所から地区を決めます</small>';
+}
+
+/* ---------- 持ち込み・相談の地図と一覧 ---------- */
+var facMap=null, facMeMarker=null, facMarkers={};
+function renderFacList(){
+  var me=state.spot;
+  $("facList").innerHTML=FACS.map(function(f){
+    var d=me?distM(me.lat,me.lng,f.lat,f.lng):null;
+    var maps="https://www.google.com/maps/search/?api=1&query="+f.lat+","+f.lng;
+    return '<div class="place" id="fac-'+f.no+'"><h3><span class="fac-num'+(f.center?' center':'')+'" aria-hidden="true">'+f.no+'</span>'+esc(f.name)+'</h3>'+
+      (f.sub?'<p class="note-s" style="margin:0">'+esc(f.sub)+'</p>':'')+
+      '<ul class="pts" style="margin-top:6px">'+f.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>'+
+      '<dl><dt>住所</dt><dd>'+esc(f.addr)+' <span class="ok-real">住所確認済み</span></dd>'+
+      (f.tel?'<dt>電話</dt><dd>'+f.tel+'</dd>':'')+
+      '<dt>受付時間</dt><dd><span class="ph">要確認</span></dd>'+
+      (d!=null?'<dt>距離</dt><dd class="dist">ごみ出し場所から 約'+fmtDist(d)+'（直線）</dd>':'')+'</dl>'+
+      (f.memo?'<p class="note-s" style="margin:8px 0 0">'+esc(f.memo)+'</p>':'')+
+      '<div class="fac-acts"><button type="button" data-fac="'+f.no+'">この地図で見る</button><a href="'+maps+'" target="_blank" rel="noopener">地図アプリで開く</a>'+
+      '<a href="tel:'+(f.tel||"0884-73-4152").replace(/-/g,"")+'" style="grid-column:1/-1">'+(f.tel?"電話する（"+f.tel+"）":"住民環境課に電話する（0884-73-4152）")+'</a></div></div>';
+  }).join("");
+}
+function openPlaces(){
+  renderFacList();
+  withLeaflet(function(ok){
+    if(!ok){showMapOff("facMapBox","facMapOff","facMapLoading");return;}
+    $("facMapBox").hidden=false;$("facMapOff").hidden=true;
+    if(!facMap){
+      facMap=L.map("facMap");
+      addTiles(facMap,function(){showMapOff("facMapBox","facMapOff","facMapLoading");});
+      facMap.whenReady(function(){$("facMapLoading").hidden=true;});
+      FACS.forEach(function(f){
+        facMarkers[f.no]=L.marker([f.lat,f.lng],{icon:iconFac(f),title:f.name}).addTo(facMap)
+          .bindPopup('<b>'+esc(f.name)+'</b><br>'+esc(f.items.join("・"))+'<br><a href="#fac-'+f.no+'">くわしく見る</a>');
+      });
+    }
+    setTimeout(function(){
+      facMap.invalidateSize();
+      if(facMeMarker){facMap.removeLayer(facMeMarker);facMeMarker=null;}
+      var pts=FACS.map(function(f){return [f.lat,f.lng];});
+      if(state.spot){facMeMarker=L.marker([state.spot.lat,state.spot.lng],{icon:iconMe(),title:"わたしのごみ出し場所",interactive:false}).addTo(facMap);pts.push([state.spot.lat,state.spot.lng]);}
+      $("facLegendMe").hidden=!state.spot;
+      facMap.fitBounds(pts,{padding:[28,28]});
+    },0);
+  });
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  if(b.id==="spotSave"){saveSpot();return;}
+  if(b.id==="spotCancel"){draft=null;placePin(state.spot?[state.spot.lat,state.spot.lng]:null);renderSpotCard();return;}
+  if(b.dataset.vil){pickVillage(b.dataset.vil);return;}
+  if(b.dataset.fac){var f=FACS[+b.dataset.fac-1];if(facMap&&!$("facMapBox").hidden){$("facMapBox").scrollIntoView({behavior:"smooth",block:"center"});facMap.setView([f.lat,f.lng],16);facMarkers[f.no].openPopup();}else{window.open("https://www.google.com/maps/search/?api=1&query="+f.lat+","+f.lng,"_blank","noopener");}return;}
+});
+$("vilSearch").addEventListener("submit",function(e){e.preventDefault();renderVillages($("qv").value.trim());});
+$("qv").addEventListener("input",function(){renderVillages(this.value.trim());});
+window.addEventListener("offline",function(){if(state.tab==="spot"&&!spotMap)showMapOff("spotMapBox","spotMapOff","spotMapLoading");});
+
+renderIndex(); renderHome(); showTab("dict");
+</script>
+</body>
+</html>
